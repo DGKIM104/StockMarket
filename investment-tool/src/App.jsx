@@ -39,6 +39,7 @@ function toFlowEdges(graph, selectedEdgeId) {
     const on = r.id === selectedEdgeId;
     return {
       id: r.id, source: r.source, target: r.target,
+      sourceHandle: r.sourceHandle ?? null, targetHandle: r.targetHandle ?? null,
       animated: false, type: "smoothstep", selected: on,
       style: { stroke: on ? "#d23f56" : "#c77d1a", strokeWidth: on ? 2.5 : 1.5 },
       markerEnd: { type: MarkerType.ArrowClosed, color: on ? "#d23f56" : "#c77d1a", width: 18, height: 18 },
@@ -48,9 +49,11 @@ function toFlowEdges(graph, selectedEdgeId) {
 
 export default function App() {
   const [graph, setGraph] = useState(() => loadGraph());
-  const [selectedId, setSelectedId] = useState(null);       // 선택된 노드
+  const [selectedId, setSelectedId] = useState(null);       // 선택된 노드(단일 클릭)
   const [selectedEdgeId, setSelectedEdgeId] = useState(null); // 선택된 관계선
   const [saved, setSaved] = useState(true);
+  const [selectMode, setSelectMode] = useState(false); // true: 드래그 = 박스 선택, false: 드래그 = 캔버스 이동
+  const [multiSelectedIds, setMultiSelectedIds] = useState([]); // 박스/Shift로 다중 선택된 노드 id들
 
   // 이번 graph 변경이 "사용자 편집"인지 "파일에서 온 갱신"인지 구분하는 플래그.
   // 파일에서 온 갱신(HMR/초기)은 다시 저장하지 않는다(내 편집 덮어쓰기 방지).
@@ -87,8 +90,63 @@ export default function App() {
 
   const selected = graph.nodes.find((n) => n.id === selectedId) || null;
   const selectedEdge = graph.relations.find((r) => r.id === selectedEdgeId) || null;
-  const onNodeClick = useCallback((_, node) => { setSelectedId(node.id); setSelectedEdgeId(null); }, []);
+  const onNodeClick = useCallback((_, node) => {
+    setSelectedId(node.id); setSelectedEdgeId(null); setMultiSelectedIds([]);
+  }, []);
   const onEdgeClick = useCallback((_, edge) => { setSelectedEdgeId(edge.id); setSelectedId(null); }, []);
+
+  // 박스/Shift 다중 선택: 2개 이상이면 인스펙터의 단일 선택은 비우고 정렬 도구를 노출
+  const onSelectionChange = useCallback(({ nodes: sel }) => {
+    if (sel.length >= 2) {
+      setMultiSelectedIds(sel.map((n) => n.id));
+      setSelectedId(null);
+      setSelectedEdgeId(null);
+    } else {
+      setMultiSelectedIds([]);
+    }
+  }, []);
+
+  // 노드 사이 간격 — 대략 "글자 3개" 폭(라벨 폰트 13px 기준)
+  const ALIGN_GAP = 40;
+
+  // ── 정렬: 선택 노드 중 가장 위(가로)/가장 왼쪽(세로) 노드에 정렬축을 맞추고,
+  //         나머지 축은 기존 순서를 유지한 채 실측 크기+간격만큼 띄워 겹치지 않게 나열한다 ──
+  const alignSelected = (axis) => {
+    if (multiSelectedIds.length < 2) return;
+    // 실측 크기(measured)가 있는 렌더 상태(nodes)에서 가져온다. 크기 미측정 시 대략값으로 대체.
+    const byId = Object.fromEntries(nodes.map((n) => [n.id, n]));
+    const selNodes = graph.nodes
+      .filter((n) => multiSelectedIds.includes(n.id))
+      .map((n) => ({
+        id: n.id,
+        position: n.position ?? { x: 0, y: 0 },
+        width: byId[n.id]?.measured?.width ?? 140,
+        height: byId[n.id]?.measured?.height ?? 44,
+      }));
+
+    const key = axis === "horizontal" ? "y" : "x";      // 정렬축(전 노드 공통값으로 맞출 좌표)
+    const spreadKey = axis === "horizontal" ? "x" : "y"; // 나열축(겹치지 않게 순서대로 배치할 좌표)
+    const sizeKey = axis === "horizontal" ? "width" : "height";
+
+    const refValue = Math.min(...selNodes.map((n) => n.position[key]));
+    const ordered = [...selNodes].sort((a, b) => a.position[spreadKey] - b.position[spreadKey]);
+
+    const nextPos = {};
+    let cursor = ordered[0].position[spreadKey];
+    for (const n of ordered) {
+      nextPos[n.id] = { [key]: refValue, [spreadKey]: cursor };
+      cursor += n[sizeKey] + ALIGN_GAP;
+    }
+
+    editGraph((g) => ({
+      ...g,
+      nodes: g.nodes.map((n) =>
+        nextPos[n.id]
+          ? { ...n, position: { ...(n.position ?? { x: 0, y: 0 }), ...nextPos[n.id] } }
+          : n
+      ),
+    }));
+  };
 
   // ── 사용자 편집: 정본 갱신 + dirty 표시 ──
   const editGraph = (updater) => {
@@ -129,7 +187,11 @@ export default function App() {
       if (dup) return g;
       return {
         ...g,
-        relations: [...g.relations, { id: makeId("rel"), source: c.source, target: c.target, kind: "causal" }],
+        relations: [...g.relations, {
+          id: makeId("rel"), source: c.source, target: c.target,
+          sourceHandle: c.sourceHandle ?? null, targetHandle: c.targetHandle ?? null,
+          kind: "causal",
+        }],
       };
     });
   }, []);
@@ -152,7 +214,10 @@ export default function App() {
     editGraph((g) => ({
       ...g,
       relations: g.relations.map((r) =>
-        r.id === oldEdge.id ? { ...r, source: conn.source, target: conn.target } : r
+        r.id === oldEdge.id
+          ? { ...r, source: conn.source, target: conn.target,
+              sourceHandle: conn.sourceHandle ?? null, targetHandle: conn.targetHandle ?? null }
+          : r
       ),
     }));
   }, []);
@@ -162,7 +227,7 @@ export default function App() {
 
   return (
     <div className="layout">
-      <div className="canvas">
+      <div className={`canvas ${selectMode ? "is-select-mode" : ""}`}>
         <ReactFlow
           nodes={nodes}
           edges={edges}
@@ -175,26 +240,58 @@ export default function App() {
           onConnect={onConnect}
           onEdgesDelete={onEdgesDelete}
           onReconnect={onReconnect}
+          onSelectionChange={onSelectionChange}
           edgesReconnectable
           deleteKeyCode={["Delete", "Backspace"]}
-          onPaneClick={() => { setSelectedId(null); setSelectedEdgeId(null); }}
+          onPaneClick={() => { setSelectedId(null); setSelectedEdgeId(null); setMultiSelectedIds([]); }}
+          panOnDrag={!selectMode}
+          selectionOnDrag={selectMode}
+          selectionKeyCode={null}
           fitView
+          fitViewOptions={{ maxZoom: 1 }}
           proOptions={{ hideAttribution: true }}
         >
           <Background gap={20} color="#e2e8f0" />
           <MiniMap pannable zoomable />
-          <Controls />
+          <Controls fitViewOptions={{ maxZoom: 1 }} />
         </ReactFlow>
 
         <div className="toolbar">
           <button className="btn btn--primary" onClick={addNode}>+ 파라미터 추가</button>
+          <button
+            className={`btn ${selectMode ? "btn--active" : ""}`}
+            onClick={() => { setSelectMode((v) => !v); setMultiSelectedIds([]); }}
+          >
+            {selectMode ? "선택 모드 끄기" : "선택 모드"}
+          </button>
+          {selectMode && (
+            <>
+              <button
+                className="btn"
+                disabled={multiSelectedIds.length < 2}
+                onClick={() => alignSelected("horizontal")}
+              >
+                가로 정렬
+              </button>
+              <button
+                className="btn"
+                disabled={multiSelectedIds.length < 2}
+                onClick={() => alignSelected("vertical")}
+              >
+                세로 정렬
+              </button>
+              <span className="canvas-badge__count">{multiSelectedIds.length}개 선택됨</span>
+            </>
+          )}
           <span className={`save-state ${saved ? "is-saved" : "is-saving"}`}>
             {saved ? "graph.json 저장됨" : "저장 중…"}
           </span>
         </div>
 
         <div className="canvas-badge">
-          노드 옆 점을 끌어 관계선 연결 · 선 클릭 → 오른쪽에서 삭제 · 선 끝을 끌어 연결 변경
+          {selectMode
+            ? "드래그해서 여러 파라미터 선택 · 위 정렬 버튼으로 정렬"
+            : "노드 옆 점을 끌어 관계선 연결 · 선 클릭 → 오른쪽에서 삭제 · 선 끝을 끌어 연결 변경"}
         </div>
       </div>
 

@@ -20,8 +20,10 @@ export default function ImportanceNode({ data, selected }) {
       }}
       title={data.desc}
     >
-      {/* 양쪽에 연결점을 두어 어느 방향으로든 관계선을 그을 수 있게 한다.
+      {/* 사방에 연결점을 두어 어느 방향으로든 관계선을 그을 수 있게 한다.
           핸들에서 끌어다 다른 노드에 놓으면 관계(인과)가 생긴다. */}
+      <Handle type="source" position={Position.Top} id="t" />
+      <Handle type="target" position={Position.Top} id="t" />
       <Handle type="source" position={Position.Left} id="l" />
       <Handle type="target" position={Position.Left} id="l" />
       <div className="imp-node__label" style={{ color: textColor }}>
@@ -36,6 +38,8 @@ export default function ImportanceNode({ data, selected }) {
       )}
       <Handle type="source" position={Position.Right} id="r" />
       <Handle type="target" position={Position.Right} id="r" />
+      <Handle type="source" position={Position.Bottom} id="b" />
+      <Handle type="target" position={Position.Bottom} id="b" />
     </div>
   );
 }
