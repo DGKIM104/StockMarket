@@ -1,0 +1,399 @@
+<title>개념 관계도 — 파라미터·분류·관계·속성·중요도</title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --panel: #ffffff;
+    --ink: #1c2536;
+    --ink-soft: #4a5568;
+    --ink-faint: #8896ab;
+    --line: #dde3ec;
+    --line-strong: #c3ccdb;
+
+    /* semantic concept colors */
+    --c-param: #2f7d8c;      /* 파라미터/노드 — 청록 */
+    --c-param-bg: #e4f1f3;
+    --c-category: #3a6ea5;   /* 분류 — 청색 */
+    --c-category-bg: #e6eef8;
+    --c-relation: #c77d1a;   /* 관계 — 호박 */
+    --c-relation-bg: #fbeed6;
+    --c-attr: #6b7688;       /* 속성 — 뉴트럴 */
+    --c-attr-bg: #eceff4;
+    --c-importance: #d23f56; /* 중요도 — 선홍 */
+    --c-importance-bg: #fbe4e8;
+
+    --mono: ui-monospace, "SF Mono", "Cascadia Code", "Consolas", monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Malgun Gothic",
+            "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f141c;
+      --panel: #161d28;
+      --ink: #e7ecf3;
+      --ink-soft: #a7b2c4;
+      --ink-faint: #6b788e;
+      --line: #26303e;
+      --line-strong: #37445a;
+      --c-param: #55b3c2;      --c-param-bg: #123038;
+      --c-category: #6ea3dd;   --c-category-bg: #142639;
+      --c-relation: #e2a44a;   --c-relation-bg: #3a2c12;
+      --c-attr: #97a3b6;       --c-attr-bg: #202834;
+      --c-importance: #f0748a; --c-importance-bg: #3a1620;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0f141c; --panel: #161d28; --ink: #e7ecf3; --ink-soft: #a7b2c4;
+    --ink-faint: #6b788e; --line: #26303e; --line-strong: #37445a;
+    --c-param: #55b3c2; --c-param-bg: #123038;
+    --c-category: #6ea3dd; --c-category-bg: #142639;
+    --c-relation: #e2a44a; --c-relation-bg: #3a2c12;
+    --c-attr: #97a3b6; --c-attr-bg: #202834;
+    --c-importance: #f0748a; --c-importance-bg: #3a1620;
+  }
+  :root[data-theme="light"] {
+    --bg: #f4f6f9; --panel: #ffffff; --ink: #1c2536; --ink-soft: #4a5568;
+    --ink-faint: #8896ab; --line: #dde3ec; --line-strong: #c3ccdb;
+    --c-param: #2f7d8c; --c-param-bg: #e4f1f3;
+    --c-category: #3a6ea5; --c-category-bg: #e6eef8;
+    --c-relation: #c77d1a; --c-relation-bg: #fbeed6;
+    --c-attr: #6b7688; --c-attr-bg: #eceff4;
+    --c-importance: #d23f56; --c-importance-bg: #fbe4e8;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: var(--sans); line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 1060px; margin: 0 auto; padding: 48px 24px 80px; }
+
+  header { margin-bottom: 40px; }
+  .eyebrow {
+    font-family: var(--mono); font-size: 12px; letter-spacing: 0.14em;
+    text-transform: uppercase; color: var(--ink-faint); margin: 0 0 12px;
+  }
+  h1 {
+    font-size: clamp(24px, 4vw, 34px); line-height: 1.25; margin: 0 0 14px;
+    font-weight: 720; letter-spacing: -0.01em; text-wrap: balance;
+  }
+  .lede {
+    font-size: 16px; color: var(--ink-soft); max-width: 62ch; margin: 0;
+  }
+  .lede b { color: var(--ink); font-weight: 650; }
+
+  .board {
+    background: var(--panel); border: 1px solid var(--line);
+    border-radius: 14px; padding: 8px; margin: 28px 0 22px;
+    box-shadow: 0 1px 2px rgba(20,30,50,.04), 0 8px 24px rgba(20,30,50,.05);
+  }
+  svg { width: 100%; height: auto; display: block; }
+
+  /* legend */
+  .legend {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 12px; margin-top: 26px;
+  }
+  .card {
+    background: var(--panel); border: 1px solid var(--line);
+    border-radius: 11px; padding: 15px 16px; position: relative;
+    transition: transform .12s ease, box-shadow .12s ease, border-color .12s ease;
+  }
+  .card::before {
+    content: ""; position: absolute; left: 0; top: 14px; bottom: 14px;
+    width: 3px; border-radius: 3px; background: var(--dot, var(--c-attr));
+  }
+  .card.hot { border-color: var(--dot); box-shadow: 0 4px 16px rgba(20,30,50,.08); }
+  .card h3 {
+    margin: 0 0 3px; font-size: 15px; font-weight: 680; padding-left: 12px;
+    display: flex; align-items: baseline; gap: 8px;
+  }
+  .card .en {
+    font-family: var(--mono); font-size: 11px; letter-spacing: .04em;
+    color: var(--ink-faint); font-weight: 500;
+  }
+  .card p { margin: 0; padding-left: 12px; font-size: 13.5px; color: var(--ink-soft); }
+  .card[data-c="param"]      { --dot: var(--c-param); }
+  .card[data-c="category"]   { --dot: var(--c-category); }
+  .card[data-c="relation"]   { --dot: var(--c-relation); }
+  .card[data-c="attr"]       { --dot: var(--c-attr); }
+  .card[data-c="importance"] { --dot: var(--c-importance); }
+
+  .axis-note {
+    margin-top: 30px; display: grid; gap: 14px;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  }
+  .axis {
+    border: 1px dashed var(--line-strong); border-radius: 11px;
+    padding: 16px 18px; background: transparent;
+  }
+  .axis .tag {
+    font-family: var(--mono); font-size: 11px; letter-spacing: .1em;
+    text-transform: uppercase; color: var(--ink-faint);
+  }
+  .axis h4 { margin: 6px 0 6px; font-size: 15px; font-weight: 680; }
+  .axis p { margin: 0; font-size: 13.5px; color: var(--ink-soft); }
+  .axis .k { font-weight: 640; }
+  .axis[data-c="tree"] .k { color: var(--c-category); }
+  .axis[data-c="graph"] .k { color: var(--c-relation); }
+  .axis[data-c="node"] .k { color: var(--c-param); }
+
+  .hint {
+    text-align: center; font-size: 12.5px; color: var(--ink-faint);
+    margin: 14px 0 0; font-family: var(--mono); letter-spacing: .02em;
+  }
+
+  /* svg element styling driven by hover */
+  .node-shape { transition: filter .12s ease; cursor: default; }
+  .lbl { font-family: var(--sans); fill: var(--ink); }
+  .lbl-soft { fill: var(--ink-soft); }
+  .cat-lbl { font-family: var(--sans); font-weight: 640; }
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+  }
+</style>
+
+<div class="wrap">
+  <header>
+    <p class="eyebrow">개념 정의 · Step 1</p>
+    <h1>다섯 용어가 서로 어떻게 얽히는가</h1>
+    <p class="lede">
+      <b>파라미터</b>가 중심 개체다. 그것을 <b>잇는 두 축</b>이 있는데 —
+      담는 계층(<b>분류</b>)과, 가지를 넘나드는 영향(<b>관계</b>)이다.
+      그리고 파라미터마다 <b>딸린 특성</b>이 있으니, 그 특성 묶음이 <b>속성</b>이고
+      <b>중요도</b>는 그 속성 중 하나다.
+    </p>
+  </header>
+
+  <div class="board">
+    <!-- viewBox: 960 x 560 -->
+    <svg viewBox="0 0 960 560" role="img"
+         aria-label="파라미터를 중심으로 분류 트리, 인과 관계 화살표, 속성과 중요도가 어떻게 연결되는지 보여주는 개념도">
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5"
+                markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="var(--c-relation)"></path>
+        </marker>
+        <filter id="soft" x="-30%" y="-30%" width="160%" height="160%">
+          <feDropShadow dx="0" dy="2" stdDeviation="3" flood-opacity="0.14"></feDropShadow>
+        </filter>
+      </defs>
+
+      <!-- ===== 분류 트리 (파란 계층) ===== -->
+      <!-- root -->
+      <g class="branch" data-c="category">
+        <!-- tree links -->
+        <path d="M150,90 V150 H150 M150,120 H150" fill="none"></path>
+        <!-- root -> two categories -->
+        <path d="M150,108 C150,150 150,150 150,170 M150,150 H150"
+              fill="none" stroke="var(--line-strong)" stroke-width="2"></path>
+      </g>
+
+      <!-- root node -->
+      <g class="hit" data-c="param" data-key="param">
+        <rect class="node-shape" x="70" y="74" width="160" height="34" rx="17"
+              fill="var(--c-param-bg)" stroke="var(--c-param)" stroke-width="1.5"></rect>
+        <text class="lbl" x="150" y="96" text-anchor="middle" font-size="14" font-weight="640">투자 시스템 (root)</text>
+      </g>
+
+      <!-- category branch lines (drawn under nodes) -->
+      <g fill="none" stroke="var(--c-category)" stroke-width="1.6" opacity="0.85">
+        <path d="M150,108 C150,140 130,140 130,168"></path>
+        <path d="M150,108 C150,300 150,300 150,326"></path>
+      </g>
+
+      <!-- category 1: 매크로 -->
+      <g class="hit" data-c="category" data-key="category">
+        <rect class="node-shape" x="52" y="168" width="196" height="30" rx="8"
+              fill="var(--c-category-bg)" stroke="var(--c-category)" stroke-width="1.4"></rect>
+        <text class="cat-lbl" x="150" y="188" text-anchor="middle" font-size="13" fill="var(--c-category)">매크로 및 시장 환경</text>
+      </g>
+      <!-- macro children links -->
+      <g fill="none" stroke="var(--c-category)" stroke-width="1.4" opacity="0.7">
+        <path d="M150,198 C150,214 150,214 150,230"></path>
+        <path d="M150,198 C150,250 150,250 150,268"></path>
+      </g>
+
+      <!-- param: 금리 -->
+      <g class="hit" data-c="param" data-key="param">
+        <rect class="node-shape" x="60" y="230" width="180" height="30" rx="15"
+              fill="var(--c-param-bg)" stroke="var(--c-param)" stroke-width="1.4"></rect>
+        <text class="lbl" x="150" y="250" text-anchor="middle" font-size="13">미국 기준금리 ▲</text>
+      </g>
+      <!-- param: 환율 -->
+      <g class="hit" data-c="param" data-key="param">
+        <rect class="node-shape" x="60" y="268" width="180" height="30" rx="15"
+              fill="var(--c-param-bg)" stroke="var(--c-param)" stroke-width="1.4"></rect>
+        <text class="lbl" x="150" y="288" text-anchor="middle" font-size="13">원달러 환율</text>
+      </g>
+
+      <!-- category 2: 기본적 분석 -->
+      <g class="hit" data-c="category" data-key="category">
+        <rect class="node-shape" x="52" y="326" width="196" height="30" rx="8"
+              fill="var(--c-category-bg)" stroke="var(--c-category)" stroke-width="1.4"></rect>
+        <text class="cat-lbl" x="150" y="346" text-anchor="middle" font-size="13" fill="var(--c-category)">기본적 분석 (재무)</text>
+      </g>
+      <g fill="none" stroke="var(--c-category)" stroke-width="1.4" opacity="0.7">
+        <path d="M150,356 C150,372 150,372 150,388"></path>
+      </g>
+      <!-- param: 수출주 실적 -->
+      <g class="hit" data-c="param" data-key="param">
+        <rect class="node-shape" x="55" y="388" width="190" height="30" rx="15"
+              fill="var(--c-param-bg)" stroke="var(--c-param)" stroke-width="1.4"></rect>
+        <text class="lbl" x="150" y="408" text-anchor="middle" font-size="13">수출 기업 실적</text>
+      </g>
+
+      <!-- ===== 인과 관계 화살표 (호박, 분류 넘나듦) ===== -->
+      <g class="hit" data-c="relation" data-key="relation">
+        <!-- 금리 -> 환율 -->
+        <path d="M243,245 C300,245 300,283 243,283"
+              fill="none" stroke="var(--c-relation)" stroke-width="2.4"
+              marker-end="url(#arrow)"></path>
+        <!-- 환율 -> 수출주 실적 (crosses category boundary) -->
+        <path d="M243,290 C340,300 360,395 248,403"
+              fill="none" stroke="var(--c-relation)" stroke-width="2.4"
+              marker-end="url(#arrow)"></path>
+        <text x="322" y="360" font-size="11" fill="var(--c-relation)"
+              font-family="var(--mono)" transform="rotate(58 322 360)">영향</text>
+      </g>
+
+      <!-- ===== 노드 확대 인셋 (속성 + 중요도가 어디 붙는지) ===== -->
+      <!-- connector from 금리 node to inset -->
+      <path d="M240,245 C420,235 470,170 560,160"
+            fill="none" stroke="var(--line-strong)" stroke-width="1.4"
+            stroke-dasharray="4 4"></path>
+      <text x="415" y="188" font-size="11" fill="var(--ink-faint)"
+            font-family="var(--mono)">확대해서 보면 →</text>
+
+      <g class="inset">
+        <rect x="560" y="70" width="360" height="420" rx="14"
+              fill="var(--panel)" stroke="var(--line)" stroke-width="1.5" filter="url(#soft)"></rect>
+        <text x="580" y="100" font-size="12" fill="var(--ink-faint)"
+              font-family="var(--mono)" letter-spacing="1">PARAMETER 하나를 열면</text>
+
+        <!-- the node itself -->
+        <g class="hit" data-c="param" data-key="param">
+          <rect class="node-shape" x="640" y="118" width="200" height="46" rx="23"
+                fill="var(--c-param-bg)" stroke="var(--c-param)" stroke-width="2"></rect>
+          <text class="lbl" x="740" y="140" text-anchor="middle" font-size="15" font-weight="660">미국 기준금리</text>
+          <text class="lbl-soft" x="740" y="156" text-anchor="middle" font-size="11">파라미터 / 노드</text>
+        </g>
+
+        <!-- attribute bracket -->
+        <text x="580" y="205" font-size="12" fill="var(--ink-faint)"
+              font-family="var(--mono)" letter-spacing="1">딸린 속성 (ATTRIBUTES)</text>
+
+        <!-- importance attr (highlighted) -->
+        <g class="hit" data-c="importance" data-key="importance">
+          <rect class="node-shape" x="595" y="220" width="310" height="58" rx="10"
+                fill="var(--c-importance-bg)" stroke="var(--c-importance)" stroke-width="1.6"></rect>
+          <text x="612" y="242" font-size="13" font-weight="680" fill="var(--c-importance)">중요도</text>
+          <text x="612" y="262" font-size="11.5" fill="var(--ink-soft)">지금 얼마나 중요한가 · 사람이 매김</text>
+          <!-- meter -->
+          <rect x="770" y="234" width="118" height="8" rx="4" fill="var(--line)"></rect>
+          <rect x="770" y="234" width="100" height="8" rx="4" fill="var(--c-importance)"></rect>
+          <text x="888" y="262" font-size="11" text-anchor="end" fill="var(--c-importance)" font-family="var(--mono)">높음 ●</text>
+        </g>
+
+        <!-- polarity attr -->
+        <g class="hit" data-c="attr" data-key="attr">
+          <rect class="node-shape" x="595" y="288" width="310" height="46" rx="10"
+                fill="var(--c-attr-bg)" stroke="var(--line-strong)" stroke-width="1.3"></rect>
+          <text x="612" y="308" font-size="13" font-weight="640" fill="var(--ink)">극성</text>
+          <text x="612" y="325" font-size="11.5" fill="var(--ink-soft)">호재 / 악재 성격 · 탐구 중</text>
+          <text x="888" y="316" font-size="11" text-anchor="end" fill="var(--ink-faint)" font-family="var(--mono)">?</text>
+        </g>
+
+        <!-- other attrs (faint, undecided) -->
+        <g class="hit" data-c="attr" data-key="attr">
+          <rect class="node-shape" x="595" y="344" width="150" height="40" rx="10"
+                fill="transparent" stroke="var(--line-strong)" stroke-width="1.2" stroke-dasharray="4 3"></rect>
+          <text x="670" y="362" font-size="12" text-anchor="middle" fill="var(--ink-faint)">데이터 출처</text>
+          <text x="670" y="377" font-size="10" text-anchor="middle" fill="var(--ink-faint)">미정</text>
+
+          <rect class="node-shape" x="755" y="344" width="150" height="40" rx="10"
+                fill="transparent" stroke="var(--line-strong)" stroke-width="1.2" stroke-dasharray="4 3"></rect>
+          <text x="830" y="362" font-size="12" text-anchor="middle" fill="var(--ink-faint)">확신도</text>
+          <text x="830" y="377" font-size="10" text-anchor="middle" fill="var(--ink-faint)">미정</text>
+        </g>
+
+        <text x="580" y="425" font-size="11.5" fill="var(--ink-faint)" font-family="var(--sans)">
+          <tspan x="580" dy="0">속성 = 파라미터에 딸린 특성들의 묶음.</tspan>
+          <tspan x="580" dy="18">중요도는 그중 하나이며, 높을수록 화면에서</tspan>
+          <tspan x="580" dy="18">붉게 튄다. 극성 등 나머지는 아직 정하는 중.</tspan>
+        </text>
+      </g>
+    </svg>
+    <p class="hint">항목에 마우스를 올리면 그 개념이 강조됩니다</p>
+  </div>
+
+  <!-- 두 축 설명 -->
+  <div class="axis-note">
+    <div class="axis" data-c="node">
+      <span class="tag">중심 개체</span>
+      <h4><span class="k">파라미터</span>가 화면의 주인공</h4>
+      <p>주가에 영향을 줄 수 있는 요인 하나 = 동그라미 하나. 나머지 넷은 모두 이 파라미터를 잇거나, 파라미터에 딸린다.</p>
+    </div>
+    <div class="axis" data-c="tree">
+      <span class="tag">축 ① — 세로</span>
+      <h4><span class="k">분류</span> : 무엇에 <em>속하는가</em></h4>
+      <p>파라미터를 담는 트리 계층(대분류 → 소분류 → 파라미터). 부모-자식 관계로만 이어진다.</p>
+    </div>
+    <div class="axis" data-c="graph">
+      <span class="tag">축 ② — 가로지름</span>
+      <h4><span class="k">관계</span> : 무엇에 <em>영향을 주는가</em></h4>
+      <p>서로 다른 분류 가지에 있는 파라미터끼리도 인과로 이어진다(금리→환율→수출주). 트리로는 못 그리는 별개의 축.</p>
+    </div>
+  </div>
+
+  <!-- 5개 용어 범례 -->
+  <div class="legend">
+    <div class="card" data-c="param" data-key="param">
+      <h3>파라미터 <span class="en">Parameter / Node</span></h3>
+      <p>주가에 영향을 줄 수 있는 요인 하나. 화면의 동그라미. 다른 넷의 기준점.</p>
+    </div>
+    <div class="card" data-c="category" data-key="category">
+      <h3>분류 <span class="en">Category</span></h3>
+      <p>파라미터를 묶는 상위 계층. 트리의 부모-자식으로 "무엇에 속하는가"를 표현.</p>
+    </div>
+    <div class="card" data-c="relation" data-key="relation">
+      <h3>관계 <span class="en">Relation</span></h3>
+      <p>두 파라미터를 잇는 화살표. "A가 B에 영향을 준다". 분류와 별개의 축.</p>
+    </div>
+    <div class="card" data-c="attr" data-key="attr">
+      <h3>속성 <span class="en">Attribute</span></h3>
+      <p>파라미터 하나가 갖는 특성들의 묶음(중요도·극성·출처…). 파라미터에 딸린다.</p>
+    </div>
+    <div class="card" data-c="importance" data-key="importance">
+      <h3>중요도 <span class="en">Importance</span></h3>
+      <p>속성 중 하나. 지금 얼마나 중요한지 사람이 매기는 점수. 높으면 붉게 강조.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+  // hover 동기화: 카드/축/SVG 요소를 data-key로 연결
+  const keys = ["param", "category", "relation", "attr", "importance"];
+  function setActive(key, on) {
+    document.querySelectorAll('[data-key="' + key + '"]').forEach(el => {
+      if (el.classList.contains('card')) el.classList.toggle('hot', on);
+      const shape = el.querySelector('.node-shape');
+      if (shape) shape.style.filter = on ? 'url(#soft) brightness(1.03)' : '';
+      if (el.tagName.toLowerCase() === 'g') {
+        el.style.opacity = on ? '1' : '';
+        el.querySelectorAll('rect,path').forEach(s => {
+          if (on && s.classList.contains('node-shape')) {
+            s.style.strokeWidth = (parseFloat(getComputedStyle(s).strokeWidth) + 1) + 'px';
+          } else if (s.classList.contains('node-shape')) {
+            s.style.strokeWidth = '';
+          }
+        });
+      }
+    });
+  }
+  document.querySelectorAll('[data-key]').forEach(el => {
+    const key = el.getAttribute('data-key');
+    el.addEventListener('mouseenter', () => setActive(key, true));
+    el.addEventListener('mouseleave', () => setActive(key, false));
+  });
+</script>

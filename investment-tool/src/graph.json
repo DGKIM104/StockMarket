@@ -1,0 +1,88 @@
+{
+  "categories": [
+    {
+      "id": "cat_macro",
+      "label": "매크로 및 시장 환경",
+      "parentId": null,
+      "color": "#3a6ea5"
+    },
+    {
+      "id": "cat_fundamental",
+      "label": "기본적 분석 (재무)",
+      "parentId": null,
+      "color": "#2f8c6b"
+    },
+    {
+      "id": "cat_technical",
+      "label": "기술적 분석 (차트)",
+      "parentId": null,
+      "color": "#c79a1a"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "key_rate",
+      "label": "미국 기준금리 동향",
+      "desc": "벤처 기업 성장성에 지대한 이자 부담 영향을 줍니다.",
+      "categoryIds": [
+        "cat_macro"
+      ],
+      "importance": 0.95,
+      "position": {
+        "x": 120,
+        "y": 120
+      }
+    },
+    {
+      "id": "key_exchange",
+      "label": "원달러 환율 변동성",
+      "desc": "수출 중심 대형주 및 가치주 환차익에 직접 관여합니다.",
+      "categoryIds": [
+        "cat_macro",
+        "cat_fundamental"
+      ],
+      "importance": 0.5
+    },
+    {
+      "id": "key_cashflow",
+      "label": "유보율 및 현금 보유성",
+      "desc": "고금리 장기화 시 버틸 수 있는 체력을 대변합니다.",
+      "categoryIds": [
+        "cat_fundamental"
+      ],
+      "importance": 0.8,
+      "position": {
+        "x": 187.76660770397064,
+        "y": 46.107556996717896
+      }
+    },
+    {
+      "id": "key_revenue",
+      "label": "매출 성장성",
+      "desc": "시장의 점유율 확장을 확인하는 척도입니다.",
+      "categoryIds": [
+        "cat_fundamental"
+      ],
+      "importance": 0.65
+    },
+    {
+      "id": "key_rsi",
+      "label": "RSI 상대강도 지수",
+      "desc": "과매도 및 과매수 신호를 잡아내어 역발상 타점을 정합니다.",
+      "categoryIds": [
+        "cat_technical"
+      ],
+      "importance": 0.35
+    },
+    {
+      "id": "key_volume",
+      "label": "대량 거래량 폭발",
+      "desc": "세력이나 거대 자본이 유입된 중요한 타이밍을 감지합니다.",
+      "categoryIds": [
+        "cat_technical"
+      ],
+      "importance": 0.55
+    }
+  ],
+  "relations": []
+}
