@@ -85,6 +85,11 @@ body { font-family: var(--sans); color: var(--ink); background: var(--bg); }
 .save-state.is-saving { color: var(--ink-faint); }
 
 /* ── 노드 ── */
+/* React Flow 기본값(grab 손 아이콘) 대신 일반 화살표 포인터 유지 — 핸들 위에서만 crosshair로 바뀐다 */
+.react-flow__node.draggable,
+.react-flow__node.draggable.dragging {
+  cursor: default;
+}
 .imp-node {
   background: #fff;
   border: 1px solid var(--line);
@@ -105,10 +110,10 @@ body { font-family: var(--sans); color: var(--ink); background: var(--bg); }
 }
 
 /* React Flow 핸들 (각지게). 호버 시 커져서 연결하기 쉽게.
-   실제 요소(클릭 판정 영역)는 18px로 넓히되, 보이는 점은 ::after로 7px만 그려서
+   실제 요소(클릭 판정 영역)는 24px로 넓히되, 보이는 점은 ::after로 7px만 그려서
    점 정중앙이 아니라 주변 어디를 눌러도 잡히게 한다. */
 .imp-node .react-flow__handle {
-  width: 18px; height: 18px;
+  width: 24px; height: 24px;
   background: transparent; border: none;
   display: flex; align-items: center; justify-content: center;
 }

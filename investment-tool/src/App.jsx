@@ -59,6 +59,17 @@ export default function App() {
   // 파일에서 온 갱신(HMR/초기)은 다시 저장하지 않는다(내 편집 덮어쓰기 방지).
   const dirty = useRef(false);
 
+  // 실행취소/다시실행: 편집 직전의 graph 스냅샷을 쌓아둔다.
+  // undo 시 현재 상태를 redo 스택으로 옮기고, redo 스택 맨 위를 undo 스택으로 옮기는 식으로 왕복한다.
+  const undoStack = useRef([]);
+  const redoStack = useRef([]);
+  const [canUndo, setCanUndo] = useState(false);
+  const [canRedo, setCanRedo] = useState(false);
+  const syncHistoryFlags = () => {
+    setCanUndo(undoStack.current.length > 0);
+    setCanRedo(redoStack.current.length > 0);
+  };
+
   // 정본 → 뷰
   const flowNodes = useMemo(() => toFlowNodes(graph), [graph]);
   const flowEdges = useMemo(() => toFlowEdges(graph, selectedEdgeId), [graph, selectedEdgeId]);
@@ -67,11 +78,17 @@ export default function App() {
   useEffect(() => { setNodes(toFlowNodes(graph)); }, [graph, setNodes]);
   useEffect(() => { setEdges(toFlowEdges(graph, selectedEdgeId)); }, [graph, selectedEdgeId, setEdges]);
 
+  // 내가 마지막으로 저장한 내용의 직렬화 값. saveGraph → 파일 변경 → HMR로 되돌아오는
+  // 갱신을 "외부(Claude 등)에서 고친 갱신"과 구분해, 되돌아온 것이면 실행취소 이력을 지우지 않는다.
+  const lastSavedJson = useRef(null);
+
   // 사용자 편집이면 파일에 자동 저장
   useEffect(() => {
     if (!dirty.current) return;
     dirty.current = false;
     setSaved(false);
+    const json = JSON.stringify(graph);
+    lastSavedJson.current = json;
     saveGraph(graph).then((ok) => setSaved(ok));
   }, [graph]);
 
@@ -82,7 +99,13 @@ export default function App() {
       import.meta.hot.accept("./graph.json", (mod) => {
         if (mod?.default) {
           dirty.current = false; // 파일에서 온 갱신은 되저장하지 않음
-          setGraph(normalize(structuredClone(mod.default)));
+          const incoming = normalize(structuredClone(mod.default));
+          // 방금 내가 저장한 내용이 그대로 되돌아온 것이면(자기 자신의 저장 반영) 이력을 보존.
+          // 그 외(Claude 등 외부 편집)에는 별개 이력이므로 초기화.
+          if (JSON.stringify(incoming) !== lastSavedJson.current) {
+            undoStack.current = []; redoStack.current = []; syncHistoryFlags();
+          }
+          setGraph(incoming);
         }
       });
     }
@@ -97,6 +120,7 @@ export default function App() {
 
   // 박스/Shift 다중 선택: 2개 이상이면 인스펙터의 단일 선택은 비우고 정렬 도구를 노출
   const onSelectionChange = useCallback(({ nodes: sel }) => {
+    console.log("[align] selectionChange", JSON.stringify(sel.map((n) => ({ id: n.id, position: n.position }))));
     if (sel.length >= 2) {
       setMultiSelectedIds(sel.map((n) => n.id));
       setSelectedId(null);
@@ -109,8 +133,8 @@ export default function App() {
   // 노드 사이 간격 — 대략 "글자 3개" 폭(라벨 폰트 13px 기준)
   const ALIGN_GAP = 40;
 
-  // ── 정렬: 선택 노드 중 가장 위(가로)/가장 왼쪽(세로) 노드에 정렬축을 맞추고,
-  //         나머지 축은 기존 순서를 유지한 채 실측 크기+간격만큼 띄워 겹치지 않게 나열한다 ──
+  // ── 정렬: 선택 노드 중 가장 위(y가 가장 작은) 노드를 기준으로 나머지 노드의 정렬축 좌표를 맞추고,
+  //         나열축은 기존 순서를 유지한 채 실측 크기+간격만큼 띄워 겹치지 않게 배치한다 ──
   const alignSelected = (axis) => {
     if (multiSelectedIds.length < 2) return;
     // 실측 크기(measured)가 있는 렌더 상태(nodes)에서 가져온다. 크기 미측정 시 대략값으로 대체.
@@ -123,20 +147,38 @@ export default function App() {
         width: byId[n.id]?.measured?.width ?? 140,
         height: byId[n.id]?.measured?.height ?? 44,
       }));
+    console.log("[align] start", axis, "input:", JSON.stringify(selNodes.map((n) => ({ id: n.id, position: n.position }))));
 
     const key = axis === "horizontal" ? "y" : "x";      // 정렬축(전 노드 공통값으로 맞출 좌표)
     const spreadKey = axis === "horizontal" ? "x" : "y"; // 나열축(겹치지 않게 순서대로 배치할 좌표)
     const sizeKey = axis === "horizontal" ? "width" : "height";
 
-    const refValue = Math.min(...selNodes.map((n) => n.position[key]));
+    // 기준 노드 = 항상 화면상 "가장 위(y가 가장 작은)" 노드. 정렬축(axis)이 가로든 세로든
+    // 이 노드는 절대 움직이지 않고, 나머지 노드가 이 노드의 정렬축 좌표에 맞춰 재배치된다.
+    // y값이 동点이면 x가 가장 작은 노드를 우선한다 — "누가 기준인지"가 항상 결정적이도록.
+    const refNode = selNodes.reduce((min, n) => {
+      if (n.position.y < min.position.y) return n;
+      if (n.position.y === min.position.y && n.position.x < min.position.x) return n;
+      return min;
+    }, selNodes[0]);
+    const refValue = refNode.position[key];
     const ordered = [...selNodes].sort((a, b) => a.position[spreadKey] - b.position[spreadKey]);
+    const refIdx = ordered.findIndex((n) => n.id === refNode.id);
 
-    const nextPos = {};
-    let cursor = ordered[0].position[spreadKey];
-    for (const n of ordered) {
-      nextPos[n.id] = { [key]: refValue, [spreadKey]: cursor };
-      cursor += n[sizeKey] + ALIGN_GAP;
+    const nextPos = { [refNode.id]: { [key]: refValue, [spreadKey]: refNode.position[spreadKey] } };
+    let cursor = refNode.position[spreadKey];
+    for (let i = refIdx + 1; i < ordered.length; i++) {
+      cursor += ordered[i - 1][sizeKey] + ALIGN_GAP;
+      nextPos[ordered[i].id] = { [key]: refValue, [spreadKey]: cursor };
     }
+    cursor = refNode.position[spreadKey];
+    for (let i = refIdx - 1; i >= 0; i--) {
+      cursor -= ordered[i + 1][sizeKey] + ALIGN_GAP;
+      nextPos[ordered[i].id] = { [key]: refValue, [spreadKey]: cursor };
+    }
+
+    console.log("[align] result", axis, "ref:", refNode.id, "refValue:", refValue,
+      "output:", JSON.stringify(nextPos));
 
     editGraph((g) => ({
       ...g,
@@ -148,11 +190,57 @@ export default function App() {
     }));
   };
 
-  // ── 사용자 편집: 정본 갱신 + dirty 표시 ──
+  // ── 사용자 편집: 정본 갱신 + dirty 표시 + 실행취소 이력 기록 ──
   const editGraph = (updater) => {
     dirty.current = true;
-    setGraph((g) => updater(g));
+    setGraph((g) => {
+      const next = updater(g);
+      if (next !== g) {
+        undoStack.current.push(g);
+        redoStack.current = [];
+        syncHistoryFlags();
+      }
+      return next;
+    });
   };
+
+  const undo = useCallback(() => {
+    if (undoStack.current.length === 0) return;
+    setGraph((g) => {
+      const prev = undoStack.current.pop();
+      redoStack.current.push(g);
+      dirty.current = true;
+      syncHistoryFlags();
+      return prev;
+    });
+    setSelectedId(null); setSelectedEdgeId(null); setMultiSelectedIds([]);
+  }, []);
+
+  const redo = useCallback(() => {
+    if (redoStack.current.length === 0) return;
+    setGraph((g) => {
+      const next = redoStack.current.pop();
+      undoStack.current.push(g);
+      dirty.current = true;
+      syncHistoryFlags();
+      return next;
+    });
+    setSelectedId(null); setSelectedEdgeId(null); setMultiSelectedIds([]);
+  }, []);
+
+  // Ctrl+Z / Ctrl+Shift+Z(또는 Ctrl+Y)로 실행취소/다시실행.
+  // 입력창(텍스트 편집) 안에서는 브라우저 기본 되돌리기를 방해하지 않도록 건너뛴다.
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if (!(e.ctrlKey || e.metaKey) || e.key.toLowerCase() !== "z") return;
+      const tag = e.target?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA") return;
+      e.preventDefault();
+      if (e.shiftKey) redo(); else undo();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [undo, redo]);
   const patchNode = (id, patch) =>
     editGraph((g) => ({ ...g, nodes: g.nodes.map((n) => n.id === id ? { ...n, ...patch } : n) }));
   // 태그(분류) 토글 — 있으면 빼고 없으면 더함 (다대다)
@@ -176,20 +264,48 @@ export default function App() {
     }));
     setSelectedId(null);
   };
-  const onNodeDragStop = (_, node) => patchNode(node.id, { position: node.position });
+  const onNodeDragStop = (_, node, dragged) => {
+    console.log("[align] nodeDragStop", JSON.stringify({ id: node.id, position: node.position, multiSelectedIds }));
+    // 다중 선택 상태로 여러 노드를 함께 끌었으면, 끌린 노드 전체(dragged) 위치를 한 번에 반영.
+    const moved = dragged && dragged.length > 1 ? dragged : [node];
+    const posById = Object.fromEntries(moved.map((n) => [n.id, n.position]));
+    editGraph((g) => ({
+      ...g,
+      nodes: g.nodes.map((n) => (posById[n.id] ? { ...n, position: posById[n.id] } : n)),
+    }));
+  };
 
   // ── 관계선(인과 화살표) 편집 ──
+  // 드래그를 "시작"한 핸들을 기억해둔다 — 같은 지점에 source/target 핸들이 겹쳐 있어서
+  // xyflow가 넘겨주는 onConnect의 source/target이 실제 드래그 시작 노드와 반대로 잡힐 수 있기 때문.
+  // (화살표는 항상 "먼저 선택(드래그 시작)한 노드 → 나중에 선택(드롭)한 노드"로 향해야 한다.)
+  const connectStartRef = useRef(null);
+  const onConnectStart = useCallback((_, { nodeId, handleId }) => {
+    connectStartRef.current = { nodeId, handleId };
+  }, []);
+
   // 추가: 핸들을 이어 놓으면 새 관계 생성 (자기 자신·중복은 무시)
   const onConnect = useCallback((c) => {
-    if (!c.source || !c.target || c.source === c.target) return;
+    const start = connectStartRef.current;
+    connectStartRef.current = null;
+
+    // 드래그 시작 노드를 source로, 반대쪽을 target으로 — c.source/c.target의 순서가 아니라
+    // 실제로 마우스를 누른 시작점(start.nodeId) 기준으로 방향을 정한다.
+    let source = c.source, target = c.target, sourceHandle = c.sourceHandle, targetHandle = c.targetHandle;
+    if (start && start.nodeId === c.target) {
+      source = c.target; target = c.source;
+      sourceHandle = c.targetHandle; targetHandle = c.sourceHandle;
+    }
+
+    if (!source || !target || source === target) return;
     editGraph((g) => {
-      const dup = g.relations.some((r) => r.source === c.source && r.target === c.target);
+      const dup = g.relations.some((r) => r.source === source && r.target === target);
       if (dup) return g;
       return {
         ...g,
         relations: [...g.relations, {
-          id: makeId("rel"), source: c.source, target: c.target,
-          sourceHandle: c.sourceHandle ?? null, targetHandle: c.targetHandle ?? null,
+          id: makeId("rel"), source, target,
+          sourceHandle: sourceHandle ?? null, targetHandle: targetHandle ?? null,
           kind: "causal",
         }],
       };
@@ -237,6 +353,7 @@ export default function App() {
           onNodeClick={onNodeClick}
           onEdgeClick={onEdgeClick}
           onNodeDragStop={onNodeDragStop}
+          onConnectStart={onConnectStart}
           onConnect={onConnect}
           onEdgesDelete={onEdgesDelete}
           onReconnect={onReconnect}
@@ -247,6 +364,8 @@ export default function App() {
           panOnDrag={!selectMode}
           selectionOnDrag={selectMode}
           selectionKeyCode={null}
+          multiSelectionKeyCode={selectMode ? ["Shift", "Meta", "Control"] : null}
+          nodesDraggable
           fitView
           fitViewOptions={{ maxZoom: 1 }}
           proOptions={{ hideAttribution: true }}
@@ -258,6 +377,12 @@ export default function App() {
 
         <div className="toolbar">
           <button className="btn btn--primary" onClick={addNode}>+ 파라미터 추가</button>
+          <button className="btn" disabled={!canUndo} onClick={undo} title="실행취소 (Ctrl+Z)">
+            ↶ 실행취소
+          </button>
+          <button className="btn" disabled={!canRedo} onClick={redo} title="다시실행 (Ctrl+Shift+Z)">
+            ↷ 다시실행
+          </button>
           <button
             className={`btn ${selectMode ? "btn--active" : ""}`}
             onClick={() => { setSelectMode((v) => !v); setMultiSelectedIds([]); }}
