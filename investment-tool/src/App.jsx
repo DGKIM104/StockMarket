@@ -6,7 +6,12 @@ import {
 import "@xyflow/react/dist/style.css";
 import ImportanceNode from "./ImportanceNode";
 import { loadGraph, saveGraph, newNode, normalize, makeId } from "./store";
-import seed from "./graph.json";
+// 값은 store.js가 읽으므로 여기선 쓰지 않지만, 지우면 안 된다 —
+// Vite HMR의 import.meta.hot.accept()는 "직접 import한 의존"만 받을 수 있어서,
+// 이 import가 없으면 아래 accept("./graph.json")이 바인딩되지 않고 경로 ②가
+// 화면 갱신 대신 전체 새로고침으로 퇴화한다(편집 중 상태·실행취소 이력 소실).
+// oxlint-disable-next-line no-unused-vars
+import seed from "./graph.json"; // eslint-disable-line no-unused-vars
 import "./App.css";
 
 const nodeTypes = { importance: ImportanceNode };
@@ -173,7 +178,9 @@ export default function App() {
     }
     cursor = refNode.position[spreadKey];
     for (let i = refIdx - 1; i >= 0; i--) {
-      cursor -= ordered[i + 1][sizeKey] + ALIGN_GAP;
+      // 좌표는 노드의 좌상단 기준 — 왼쪽/위로 놓을 때는 "지금 배치할 노드"의 크기만큼 더 물러나야
+      // 그 노드의 오른쪽/아래 끝이 앞 노드와 정확히 ALIGN_GAP만큼 떨어진다.
+      cursor -= ordered[i][sizeKey] + ALIGN_GAP;
       nextPos[ordered[i].id] = { [key]: refValue, [spreadKey]: cursor };
     }
 
@@ -264,6 +271,18 @@ export default function App() {
     }));
     setSelectedId(null);
   };
+  // 삭제(Delete 키): React Flow가 알려준 노드들을 정본에서 제거.
+  // 이게 없으면 화면(nodes)에서만 지워지고 graph.json은 그대로여서 새로고침 시 되살아난다.
+  // 딸린 관계선도 함께 지워야 없는 노드를 가리키는 유령 관계가 남지 않는다.
+  const onNodesDelete = useCallback((deleted) => {
+    const ids = new Set(deleted.map((n) => n.id));
+    editGraph((g) => ({
+      ...g,
+      nodes: g.nodes.filter((n) => !ids.has(n.id)),
+      relations: g.relations.filter((r) => !ids.has(r.source) && !ids.has(r.target)),
+    }));
+    setSelectedId(null); setMultiSelectedIds([]);
+  }, []);
   const onNodeDragStop = (_, node, dragged) => {
     console.log("[align] nodeDragStop", JSON.stringify({ id: node.id, position: node.position, multiSelectedIds }));
     // 다중 선택 상태로 여러 노드를 함께 끌었으면, 끌린 노드 전체(dragged) 위치를 한 번에 반영.
@@ -283,6 +302,10 @@ export default function App() {
   const onConnectStart = useCallback((_, { nodeId, handleId }) => {
     connectStartRef.current = { nodeId, handleId };
   }, []);
+  // 드래그가 어떻게 끝나든(빈 곳에 놓아 취소해도) 시작 정보를 비운다.
+  // 남겨두면 다음 연결에서 옛 nodeId가 우연히 c.target과 맞아떨어져 방향이 뒤집힐 수 있다.
+  // (성공 시엔 onConnect가 먼저 읽고 비우므로, 여기서 또 비워도 안전하다.)
+  const onConnectEnd = useCallback(() => { connectStartRef.current = null; }, []);
 
   // 추가: 핸들을 이어 놓으면 새 관계 생성 (자기 자신·중복은 무시)
   const onConnect = useCallback((c) => {
@@ -338,7 +361,6 @@ export default function App() {
     }));
   }, []);
 
-  const catName = (id) => graph.categories.find((c) => c.id === id)?.label ?? "—";
   const nodeLabel = (id) => graph.nodes.find((n) => n.id === id)?.label ?? "(삭제됨)";
 
   return (
@@ -355,6 +377,8 @@ export default function App() {
           onNodeDragStop={onNodeDragStop}
           onConnectStart={onConnectStart}
           onConnect={onConnect}
+          onConnectEnd={onConnectEnd}
+          onNodesDelete={onNodesDelete}
           onEdgesDelete={onEdgesDelete}
           onReconnect={onReconnect}
           onSelectionChange={onSelectionChange}

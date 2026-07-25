@@ -21,11 +21,13 @@ export default function ImportanceNode({ data, selected }) {
       title={data.desc}
     >
       {/* 사방에 연결점을 두어 어느 방향으로든 관계선을 그을 수 있게 한다.
-          핸들에서 끌어다 다른 노드에 놓으면 관계(인과)가 생긴다. */}
-      <Handle type="source" position={Position.Top} id="t" />
-      <Handle type="target" position={Position.Top} id="t" />
-      <Handle type="source" position={Position.Left} id="l" />
-      <Handle type="target" position={Position.Left} id="l" />
+          핸들에서 끌어다 다른 노드에 놓으면 관계(인과)가 생긴다.
+          같은 자리에 source/target이 겹치지만 id는 서로 달라야 한다 —
+          React Flow는 노드 안에서 핸들을 id로 찾으므로, 겹치면 재연결 시 엉뚱한 핸들이 잡힌다. */}
+      <Handle type="source" position={Position.Top} id="t-src" />
+      <Handle type="target" position={Position.Top} id="t-tgt" />
+      <Handle type="source" position={Position.Left} id="l-src" />
+      <Handle type="target" position={Position.Left} id="l-tgt" />
       <div className="imp-node__label" style={{ color: textColor }}>
         {data.label}
       </div>
@@ -36,10 +38,10 @@ export default function ImportanceNode({ data, selected }) {
           ))}
         </div>
       )}
-      <Handle type="source" position={Position.Right} id="r" />
-      <Handle type="target" position={Position.Right} id="r" />
-      <Handle type="source" position={Position.Bottom} id="b" />
-      <Handle type="target" position={Position.Bottom} id="b" />
+      <Handle type="source" position={Position.Right} id="r-src" />
+      <Handle type="target" position={Position.Right} id="r-tgt" />
+      <Handle type="source" position={Position.Bottom} id="b-src" />
+      <Handle type="target" position={Position.Bottom} id="b-tgt" />
     </div>
   );
 }
