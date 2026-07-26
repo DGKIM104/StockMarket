@@ -3,20 +3,42 @@
     {
       "id": "cat_macro",
       "label": "매크로 및 시장 환경",
-      "parentId": null,
       "color": "#3a6ea5"
     },
     {
       "id": "cat_fundamental",
       "label": "기본적 분석 (재무)",
-      "parentId": null,
       "color": "#2f8c6b"
+    },
+    {
+      "id": "cat_valuation",
+      "label": "밸류에이션",
+      "color": "#7a5cc4"
     },
     {
       "id": "cat_technical",
       "label": "기술적 분석 (차트)",
-      "parentId": null,
       "color": "#c79a1a"
+    },
+    {
+      "id": "cat_flow",
+      "label": "수급 및 유동성",
+      "color": "#c77d1a"
+    },
+    {
+      "id": "cat_industry",
+      "label": "산업 및 경쟁 환경",
+      "color": "#2f7d8c"
+    },
+    {
+      "id": "cat_event",
+      "label": "이벤트 및 지배구조",
+      "color": "#b04a6a"
+    },
+    {
+      "id": "cat_sentiment",
+      "label": "심리 및 센티먼트",
+      "color": "#8896ab"
     }
   ],
   "nodes": [
@@ -25,26 +47,36 @@
       "label": "원달러 환율 변동성",
       "desc": "수출 중심 대형주 및 가치주 환차익에 직접 관여합니다.",
       "categoryIds": [
-        "cat_macro",
-        "cat_fundamental"
+        "cat_fundamental",
+        "cat_macro"
       ],
       "importance": 0.5,
+      "pricedIn": 0.7,
+      "level": "market",
+      "scope": "always",
+      "observability": "direct",
+      "status": "wip",
       "position": {
-        "x": -195.62040523784123,
-        "y": -106.1385189702608
+        "x": 150,
+        "y": 1200
       }
     },
     {
       "id": "key_cashflow",
-      "label": "유보율 및 현금 보유성",
+      "label": "현금성자산 보유",
       "desc": "고금리 장기화 시 버틸 수 있는 체력을 대변합니다.",
       "categoryIds": [
         "cat_fundamental"
       ],
       "importance": 0.8,
+      "pricedIn": 0.4,
+      "level": "stock",
+      "scope": "always",
+      "observability": "derived",
+      "status": "wip",
       "position": {
-        "x": -150.62040523784123,
-        "y": 103.8614810297392
+        "x": 470,
+        "y": 1020
       }
     },
     {
@@ -55,9 +87,14 @@
         "cat_fundamental"
       ],
       "importance": 0.65,
+      "pricedIn": 0.6,
+      "level": "stock",
+      "scope": "always",
+      "observability": "derived",
+      "status": "wip",
       "position": {
-        "x": -150.62040523784123,
-        "y": 183.8614810297392
+        "x": 470,
+        "y": 1110
       }
     },
     {
@@ -68,9 +105,14 @@
         "cat_technical"
       ],
       "importance": 0.35,
+      "pricedIn": 0.9,
+      "level": "stock",
+      "scope": "always",
+      "observability": "direct",
+      "status": "wip",
       "position": {
-        "x": -150.62040523784123,
-        "y": 263.8614810297392
+        "x": 1110,
+        "y": 750
       }
     },
     {
@@ -81,24 +123,2109 @@
         "cat_technical"
       ],
       "importance": 0.55,
+      "pricedIn": 0.8,
+      "level": "stock",
+      "scope": "event",
+      "observability": "direct",
+      "status": "wip",
       "position": {
-        "x": -150.62040523784123,
-        "y": 341.8614810297392
+        "x": 1110,
+        "y": 840
       }
     },
     {
-      "id": "key_purg63",
-      "label": "새 파라미터",
-      "desc": "",
+      "id": "key_fed_rate",
+      "label": "미국 기준금리",
+      "desc": "모든 자산 할인율의 출발점. 연준 점도표와 함께 본다.",
       "categoryIds": [
         "cat_macro"
       ],
-      "importance": 0.5,
+      "importance": 1,
+      "pricedIn": 0.85,
+      "level": "market",
+      "scope": "always",
+      "observability": "direct",
+      "status": "todo",
       "position": {
-        "x": -150.62040523784123,
-        "y": 421.8614810297392
+        "x": 150,
+        "y": -150
+      }
+    },
+    {
+      "id": "key_ust10y",
+      "label": "미국 10년물 국채금리",
+      "desc": "실제 밸류에이션에 꽂히는 장기 할인율.",
+      "categoryIds": [
+        "cat_macro",
+        "cat_valuation"
+      ],
+      "importance": 0.9,
+      "pricedIn": 0.8,
+      "level": "market",
+      "scope": "always",
+      "observability": "direct",
+      "status": "todo",
+      "position": {
+        "x": 150,
+        "y": -60
+      }
+    },
+    {
+      "id": "key_cpi",
+      "label": "CPI · PCE 인플레이션",
+      "desc": "금리 경로를 결정하는 선행 변수.",
+      "categoryIds": [
+        "cat_macro"
+      ],
+      "importance": 0.85,
+      "pricedIn": 0.7,
+      "level": "market",
+      "scope": "always",
+      "observability": "direct",
+      "status": "todo",
+      "position": {
+        "x": 150,
+        "y": 30
+      }
+    },
+    {
+      "id": "key_kr_rate",
+      "label": "한국 기준금리",
+      "desc": "원화 자산의 할인율. 미국 금리에 종속적이지만 시차와 폭이 다르다.",
+      "categoryIds": [
+        "cat_macro"
+      ],
+      "importance": 0.75,
+      "pricedIn": 0.8,
+      "level": "market",
+      "scope": "always",
+      "observability": "direct",
+      "status": "todo",
+      "position": {
+        "x": 150,
+        "y": 120
+      }
+    },
+    {
+      "id": "key_us_equity",
+      "label": "미국 증시 동조성 (S&P · 나스닥)",
+      "desc": "한국시장 일간 변동의 최대 설명변수.",
+      "categoryIds": [
+        "cat_macro"
+      ],
+      "importance": 0.7,
+      "pricedIn": 0.9,
+      "level": "market",
+      "scope": "always",
+      "observability": "direct",
+      "status": "todo",
+      "position": {
+        "x": 150,
+        "y": 210
+      }
+    },
+    {
+      "id": "key_dxy",
+      "label": "달러 인덱스 (DXY)",
+      "desc": "신흥국·한국 자금 유출입의 상위 변수.",
+      "categoryIds": [
+        "cat_macro"
+      ],
+      "importance": 0.7,
+      "pricedIn": 0.75,
+      "level": "market",
+      "scope": "always",
+      "observability": "direct",
+      "status": "todo",
+      "position": {
+        "x": 150,
+        "y": 300
+      }
+    },
+    {
+      "id": "key_real_rate",
+      "label": "실질금리 · 기대인플레이션(BEI)",
+      "desc": "성장주 대 가치주 스타일 전환 신호.",
+      "categoryIds": [
+        "cat_macro"
+      ],
+      "importance": 0.65,
+      "pricedIn": 0.6,
+      "level": "market",
+      "scope": "always",
+      "observability": "derived",
+      "status": "todo",
+      "position": {
+        "x": 150,
+        "y": 390
+      }
+    },
+    {
+      "id": "key_liquidity",
+      "label": "시장 유동성 (M2 · 연준 대차대조표)",
+      "desc": "유동성 총량이 멀티플의 바닥을 만든다.",
+      "categoryIds": [
+        "cat_macro"
+      ],
+      "importance": 0.65,
+      "pricedIn": 0.4,
+      "level": "market",
+      "scope": "always",
+      "observability": "derived",
+      "status": "todo",
+      "position": {
+        "x": 150,
+        "y": 480
+      }
+    },
+    {
+      "id": "key_yield_spread",
+      "label": "장단기 금리차 (10Y − 2Y)",
+      "desc": "경기침체 선행지표.",
+      "categoryIds": [
+        "cat_macro"
+      ],
+      "importance": 0.6,
+      "pricedIn": 0.6,
+      "level": "market",
+      "scope": "always",
+      "observability": "direct",
+      "status": "todo",
+      "position": {
+        "x": 150,
+        "y": 570
+      }
+    },
+    {
+      "id": "key_credit_spread",
+      "label": "신용 스프레드 (하이일드)",
+      "desc": "위험선호 붕괴를 가장 빨리 알린다.",
+      "categoryIds": [
+        "cat_macro",
+        "cat_sentiment"
+      ],
+      "importance": 0.6,
+      "pricedIn": 0.5,
+      "level": "market",
+      "scope": "always",
+      "observability": "direct",
+      "status": "todo",
+      "position": {
+        "x": 150,
+        "y": 660
+      }
+    },
+    {
+      "id": "key_employment",
+      "label": "미국 고용지표",
+      "desc": "연준 함수의 나머지 절반.",
+      "categoryIds": [
+        "cat_macro"
+      ],
+      "importance": 0.6,
+      "pricedIn": 0.7,
+      "level": "market",
+      "scope": "always",
+      "observability": "direct",
+      "status": "todo",
+      "position": {
+        "x": 150,
+        "y": 750
+      }
+    },
+    {
+      "id": "key_china",
+      "label": "중국 경기",
+      "desc": "한국 수출·소재·소비재에 직접 연동.",
+      "categoryIds": [
+        "cat_macro"
+      ],
+      "importance": 0.6,
+      "pricedIn": 0.5,
+      "level": "market",
+      "scope": "always",
+      "observability": "derived",
+      "status": "todo",
+      "position": {
+        "x": 150,
+        "y": 840
+      }
+    },
+    {
+      "id": "key_pmi",
+      "label": "ISM · 글로벌 PMI",
+      "desc": "경기 확장·수축 국면 판정.",
+      "categoryIds": [
+        "cat_macro"
+      ],
+      "importance": 0.55,
+      "pricedIn": 0.6,
+      "level": "market",
+      "scope": "always",
+      "observability": "direct",
+      "status": "todo",
+      "position": {
+        "x": 150,
+        "y": 930
+      }
+    },
+    {
+      "id": "key_oil",
+      "label": "유가 (WTI)",
+      "desc": "원가·인플레·수출국 수요에 동시 작용. 수요 견인인지 공급 충격인지 구별해야 한다.",
+      "categoryIds": [
+        "cat_macro",
+        "cat_industry"
+      ],
+      "importance": 0.55,
+      "pricedIn": 0.65,
+      "level": "market",
+      "scope": "always",
+      "observability": "direct",
+      "status": "todo",
+      "position": {
+        "x": 150,
+        "y": 1020
+      }
+    },
+    {
+      "id": "key_geopolitics",
+      "label": "지정학 리스크",
+      "desc": "저빈도 고충격. 상시 배경값으로 둔다.",
+      "categoryIds": [
+        "cat_macro"
+      ],
+      "importance": 0.4,
+      "pricedIn": 0.3,
+      "level": "market",
+      "scope": "conditional",
+      "observability": "estimated",
+      "status": "todo",
+      "position": {
+        "x": 150,
+        "y": 1110
+      }
+    },
+    {
+      "id": "key_op_growth",
+      "label": "영업이익 증가율",
+      "desc": "주가 상승과 가장 상관 높은 단일 재무지표.",
+      "categoryIds": [
+        "cat_fundamental"
+      ],
+      "importance": 0.9,
+      "pricedIn": 0.6,
+      "level": "stock",
+      "scope": "always",
+      "observability": "derived",
+      "status": "todo",
+      "position": {
+        "x": 470,
+        "y": -150
+      }
+    },
+    {
+      "id": "key_opm",
+      "label": "영업이익률 (OPM)",
+      "desc": "성장의 질을 가르는 핵심. 매출 성장성과 반드시 짝으로 본다.",
+      "categoryIds": [
+        "cat_fundamental"
+      ],
+      "importance": 0.85,
+      "pricedIn": 0.5,
+      "level": "stock",
+      "scope": "always",
+      "observability": "derived",
+      "status": "todo",
+      "position": {
+        "x": 470,
+        "y": -60
+      }
+    },
+    {
+      "id": "key_roe",
+      "label": "ROE",
+      "desc": "자본효율. PBR과 짝으로 봐야 의미가 생긴다.",
+      "categoryIds": [
+        "cat_fundamental",
+        "cat_valuation"
+      ],
+      "importance": 0.8,
+      "pricedIn": 0.55,
+      "level": "stock",
+      "scope": "always",
+      "observability": "derived",
+      "status": "todo",
+      "position": {
+        "x": 470,
+        "y": 30
+      }
+    },
+    {
+      "id": "key_fcf",
+      "label": "잉여현금흐름 (FCF)",
+      "desc": "회계이익이 아닌 실제 현금 창출력. 영업이익률과 갈릴 때가 정보다.",
+      "categoryIds": [
+        "cat_fundamental"
+      ],
+      "importance": 0.8,
+      "pricedIn": 0.45,
+      "level": "stock",
+      "scope": "always",
+      "observability": "derived",
+      "status": "todo",
+      "position": {
+        "x": 470,
+        "y": 120
+      }
+    },
+    {
+      "id": "key_revision",
+      "label": "실적 추정치 변화 (리비전)",
+      "desc": "절대 수준보다 방향이 주가를 끈다.",
+      "categoryIds": [
+        "cat_fundamental",
+        "cat_sentiment"
+      ],
+      "importance": 0.8,
+      "pricedIn": 0.4,
+      "level": "stock",
+      "scope": "always",
+      "observability": "direct",
+      "status": "todo",
+      "position": {
+        "x": 470,
+        "y": 210
+      }
+    },
+    {
+      "id": "key_earnings_surprise",
+      "label": "어닝 서프라이즈",
+      "desc": "컨센서스 대비 괴리가 주가 갭을 만든다. 시장은 실적이 아니라 기대와의 편차에 반응한다.",
+      "categoryIds": [
+        "cat_fundamental",
+        "cat_sentiment"
+      ],
+      "importance": 0.75,
+      "pricedIn": 0.3,
+      "level": "stock",
+      "scope": "event",
+      "observability": "direct",
+      "status": "todo",
+      "position": {
+        "x": 470,
+        "y": 300
+      }
+    },
+    {
+      "id": "key_roic",
+      "label": "ROIC",
+      "desc": "자본구조 중립적이라 ROE보다 사업 본질에 가깝다.",
+      "categoryIds": [
+        "cat_fundamental"
+      ],
+      "importance": 0.75,
+      "pricedIn": 0.4,
+      "level": "stock",
+      "scope": "always",
+      "observability": "derived",
+      "status": "todo",
+      "position": {
+        "x": 470,
+        "y": 390
+      }
+    },
+    {
+      "id": "key_debt",
+      "label": "부채비율 · 순차입금",
+      "desc": "유보율·현금 보유성의 반대편 짝.",
+      "categoryIds": [
+        "cat_fundamental"
+      ],
+      "importance": 0.75,
+      "pricedIn": 0.5,
+      "level": "stock",
+      "scope": "always",
+      "observability": "derived",
+      "status": "todo",
+      "position": {
+        "x": 470,
+        "y": 480
+      }
+    },
+    {
+      "id": "key_interest_cover",
+      "label": "이자보상배율",
+      "desc": "고금리 국면의 생존 판정.",
+      "categoryIds": [
+        "cat_fundamental"
+      ],
+      "importance": 0.65,
+      "pricedIn": 0.4,
+      "level": "stock",
+      "scope": "conditional",
+      "observability": "derived",
+      "status": "todo",
+      "position": {
+        "x": 470,
+        "y": 570
+      }
+    },
+    {
+      "id": "key_earnings_quality",
+      "label": "이익의 질 (OCF − 순이익 괴리)",
+      "desc": "분식·일회성 이익 필터.",
+      "categoryIds": [
+        "cat_fundamental"
+      ],
+      "importance": 0.6,
+      "pricedIn": 0.2,
+      "level": "stock",
+      "scope": "always",
+      "observability": "derived",
+      "status": "todo",
+      "position": {
+        "x": 470,
+        "y": 660
+      }
+    },
+    {
+      "id": "key_turnover",
+      "label": "재고 · 매출채권 회전율",
+      "desc": "매출 증가가 진짜인지 검증한다.",
+      "categoryIds": [
+        "cat_fundamental"
+      ],
+      "importance": 0.55,
+      "pricedIn": 0.25,
+      "level": "stock",
+      "scope": "always",
+      "observability": "derived",
+      "status": "todo",
+      "position": {
+        "x": 470,
+        "y": 750
+      }
+    },
+    {
+      "id": "key_capex",
+      "label": "CAPEX 사이클",
+      "desc": "지금의 투자가 2년 뒤 공급과잉이 되는지.",
+      "categoryIds": [
+        "cat_fundamental",
+        "cat_industry"
+      ],
+      "importance": 0.55,
+      "pricedIn": 0.3,
+      "level": "stock",
+      "scope": "always",
+      "observability": "derived",
+      "status": "todo",
+      "position": {
+        "x": 470,
+        "y": 840
+      }
+    },
+    {
+      "id": "key_price_cost",
+      "label": "판가 − 원가 스프레드",
+      "desc": "마진 방향의 직접 원인.",
+      "categoryIds": [
+        "cat_fundamental"
+      ],
+      "importance": 0.5,
+      "pricedIn": 0.2,
+      "level": "stock",
+      "scope": "conditional",
+      "observability": "estimated",
+      "status": "todo",
+      "position": {
+        "x": 470,
+        "y": 930
+      }
+    },
+    {
+      "id": "key_fwd_per",
+      "label": "12개월 선행 PER",
+      "desc": "시장이 실제로 보는 배수. 후행 PER보다 우선한다.",
+      "categoryIds": [
+        "cat_valuation"
+      ],
+      "importance": 0.85,
+      "pricedIn": 0.7,
+      "level": "stock",
+      "scope": "always",
+      "observability": "direct",
+      "status": "todo",
+      "position": {
+        "x": 790,
+        "y": -150
+      }
+    },
+    {
+      "id": "key_per_band",
+      "label": "PER 밴드 내 위치",
+      "desc": "절대값보다 자기 역사 대비 위치가 유용하다.",
+      "categoryIds": [
+        "cat_valuation"
+      ],
+      "importance": 0.75,
+      "pricedIn": 0.5,
+      "level": "stock",
+      "scope": "always",
+      "observability": "derived",
+      "status": "todo",
+      "position": {
+        "x": 790,
+        "y": -60
+      }
+    },
+    {
+      "id": "key_peer_valuation",
+      "label": "동종업계 상대 밸류에이션",
+      "desc": "할인·프리미엄에 근거가 있는지.",
+      "categoryIds": [
+        "cat_valuation",
+        "cat_industry"
+      ],
+      "importance": 0.7,
+      "pricedIn": 0.5,
+      "level": "stock",
+      "scope": "always",
+      "observability": "derived",
+      "status": "todo",
+      "position": {
+        "x": 790,
+        "y": 30
+      }
+    },
+    {
+      "id": "key_kospi_per",
+      "label": "코스피 PER (시장 전체)",
+      "desc": "종목 PER과의 괴리가 곧 이 종목의 프리미엄·디스카운트 판단이다. 그래서 별개 노드로 둔다.",
+      "categoryIds": [
+        "cat_valuation",
+        "cat_macro"
+      ],
+      "importance": 0.7,
+      "pricedIn": 0.65,
+      "level": "market",
+      "scope": "always",
+      "observability": "direct",
+      "status": "todo",
+      "position": {
+        "x": 790,
+        "y": 120
+      }
+    },
+    {
+      "id": "key_pbr",
+      "label": "PBR",
+      "desc": "자산주·금융·불황기의 하방 기준.",
+      "categoryIds": [
+        "cat_valuation"
+      ],
+      "importance": 0.65,
+      "pricedIn": 0.6,
+      "level": "stock",
+      "scope": "always",
+      "observability": "direct",
+      "status": "todo",
+      "position": {
+        "x": 790,
+        "y": 210
+      }
+    },
+    {
+      "id": "key_ev_ebitda",
+      "label": "EV / EBITDA",
+      "desc": "부채구조가 다른 기업 간 비교.",
+      "categoryIds": [
+        "cat_valuation"
+      ],
+      "importance": 0.6,
+      "pricedIn": 0.5,
+      "level": "stock",
+      "scope": "always",
+      "observability": "derived",
+      "status": "todo",
+      "position": {
+        "x": 790,
+        "y": 300
+      }
+    },
+    {
+      "id": "key_dividend_yield",
+      "label": "배당수익률",
+      "desc": "하방 지지선. 배당성향과는 별개 노드다.",
+      "categoryIds": [
+        "cat_valuation",
+        "cat_event"
+      ],
+      "importance": 0.6,
+      "pricedIn": 0.6,
+      "level": "stock",
+      "scope": "always",
+      "observability": "direct",
+      "status": "todo",
+      "position": {
+        "x": 790,
+        "y": 390
+      }
+    },
+    {
+      "id": "key_marketcap",
+      "label": "시가총액 규모",
+      "desc": "유동성·변동성·수급 성격을 규정한다.",
+      "categoryIds": [
+        "cat_valuation",
+        "cat_flow"
+      ],
+      "importance": 0.55,
+      "pricedIn": 0.9,
+      "level": "stock",
+      "scope": "always",
+      "observability": "direct",
+      "status": "todo",
+      "position": {
+        "x": 790,
+        "y": 480
+      }
+    },
+    {
+      "id": "key_peg",
+      "label": "PEG",
+      "desc": "성장 대비 배수의 정당성.",
+      "categoryIds": [
+        "cat_valuation"
+      ],
+      "importance": 0.5,
+      "pricedIn": 0.4,
+      "level": "stock",
+      "scope": "always",
+      "observability": "derived",
+      "status": "todo",
+      "position": {
+        "x": 790,
+        "y": 570
+      }
+    },
+    {
+      "id": "key_psr",
+      "label": "PSR",
+      "desc": "적자 성장주에 쓰는 유일한 배수.",
+      "categoryIds": [
+        "cat_valuation"
+      ],
+      "importance": 0.45,
+      "pricedIn": 0.4,
+      "level": "stock",
+      "scope": "conditional",
+      "observability": "derived",
+      "status": "todo",
+      "position": {
+        "x": 790,
+        "y": 660
+      }
+    },
+    {
+      "id": "key_momentum_12m",
+      "label": "가격 모멘텀 (12개월 수익률)",
+      "desc": "학술적으로 가장 견고한 이례현상.",
+      "categoryIds": [
+        "cat_technical"
+      ],
+      "importance": 0.75,
+      "pricedIn": 0.8,
+      "level": "stock",
+      "scope": "always",
+      "observability": "direct",
+      "status": "todo",
+      "position": {
+        "x": 1110,
+        "y": -150
+      }
+    },
+    {
+      "id": "key_ma_trend",
+      "label": "이동평균선 배열 (20/60/120)",
+      "desc": "추세 국면 판정의 기본 골격.",
+      "categoryIds": [
+        "cat_technical"
+      ],
+      "importance": 0.7,
+      "pricedIn": 0.95,
+      "level": "stock",
+      "scope": "always",
+      "observability": "direct",
+      "status": "todo",
+      "position": {
+        "x": 1110,
+        "y": -60
+      }
+    },
+    {
+      "id": "key_relative_strength",
+      "label": "시장 · 업종 대비 상대강도",
+      "desc": "지수가 아니라 초과수익의 원천.",
+      "categoryIds": [
+        "cat_technical"
+      ],
+      "importance": 0.7,
+      "pricedIn": 0.8,
+      "level": "stock",
+      "scope": "always",
+      "observability": "derived",
+      "status": "todo",
+      "position": {
+        "x": 1110,
+        "y": 30
+      }
+    },
+    {
+      "id": "key_trading_value",
+      "label": "거래대금",
+      "desc": "거래량과 구별한다 — 진입 가능 규모를 결정하는 것은 금액이다.",
+      "categoryIds": [
+        "cat_technical",
+        "cat_flow"
+      ],
+      "importance": 0.65,
+      "pricedIn": 0.85,
+      "level": "stock",
+      "scope": "always",
+      "observability": "direct",
+      "status": "todo",
+      "position": {
+        "x": 1110,
+        "y": 120
+      }
+    },
+    {
+      "id": "key_52w_high",
+      "label": "52주 신고가 근접도",
+      "desc": "매물 부담 없는 구간 판별.",
+      "categoryIds": [
+        "cat_technical"
+      ],
+      "importance": 0.6,
+      "pricedIn": 0.9,
+      "level": "stock",
+      "scope": "always",
+      "observability": "direct",
+      "status": "todo",
+      "position": {
+        "x": 1110,
+        "y": 210
+      }
+    },
+    {
+      "id": "key_atr",
+      "label": "ATR · 변동성",
+      "desc": "손절폭과 포지션 크기의 입력값.",
+      "categoryIds": [
+        "cat_technical"
+      ],
+      "importance": 0.6,
+      "pricedIn": 0.9,
+      "level": "stock",
+      "scope": "always",
+      "observability": "direct",
+      "status": "todo",
+      "position": {
+        "x": 1110,
+        "y": 300
+      }
+    },
+    {
+      "id": "key_volume_profile",
+      "label": "매물대 · OBV",
+      "desc": "저항 구간과 누적 매집 확인.",
+      "categoryIds": [
+        "cat_technical"
+      ],
+      "importance": 0.55,
+      "pricedIn": 0.9,
+      "level": "stock",
+      "scope": "always",
+      "observability": "derived",
+      "status": "todo",
+      "position": {
+        "x": 1110,
+        "y": 390
+      }
+    },
+    {
+      "id": "key_disparity",
+      "label": "이격도",
+      "desc": "단기 과열·침체 판정.",
+      "categoryIds": [
+        "cat_technical"
+      ],
+      "importance": 0.45,
+      "pricedIn": 0.95,
+      "level": "stock",
+      "scope": "always",
+      "observability": "direct",
+      "status": "todo",
+      "position": {
+        "x": 1110,
+        "y": 480
+      }
+    },
+    {
+      "id": "key_macd",
+      "label": "MACD",
+      "desc": "RSI 보완. 추세 전환 확인.",
+      "categoryIds": [
+        "cat_technical"
+      ],
+      "importance": 0.4,
+      "pricedIn": 0.95,
+      "level": "stock",
+      "scope": "always",
+      "observability": "direct",
+      "status": "todo",
+      "position": {
+        "x": 1110,
+        "y": 570
+      }
+    },
+    {
+      "id": "key_bollinger",
+      "label": "볼린저밴드 폭",
+      "desc": "변동성 수축 후 확장 대기.",
+      "categoryIds": [
+        "cat_technical"
+      ],
+      "importance": 0.4,
+      "pricedIn": 0.95,
+      "level": "stock",
+      "scope": "always",
+      "observability": "direct",
+      "status": "todo",
+      "position": {
+        "x": 1110,
+        "y": 660
+      }
+    },
+    {
+      "id": "key_foreign_net_market",
+      "label": "외국인 순매수 (시장 전체)",
+      "desc": "한국시장 방향성의 최대 단일 변수.",
+      "categoryIds": [
+        "cat_flow"
+      ],
+      "importance": 0.85,
+      "pricedIn": 0.6,
+      "level": "market",
+      "scope": "always",
+      "observability": "direct",
+      "status": "todo",
+      "position": {
+        "x": 1430,
+        "y": -150
+      }
+    },
+    {
+      "id": "key_foreign_net_stock",
+      "label": "외국인 순매수 (개별 종목)",
+      "desc": "같은 지표의 종목 계층. 시장 전체와 갈릴 때가 정보다 — 그래서 별개 노드다.",
+      "categoryIds": [
+        "cat_flow"
+      ],
+      "importance": 0.75,
+      "pricedIn": 0.5,
+      "level": "stock",
+      "scope": "always",
+      "observability": "direct",
+      "status": "todo",
+      "position": {
+        "x": 1430,
+        "y": -60
+      }
+    },
+    {
+      "id": "key_inst_net",
+      "label": "기관 순매수 (연기금 · 투신)",
+      "desc": "중기 추세의 실탄.",
+      "categoryIds": [
+        "cat_flow"
+      ],
+      "importance": 0.7,
+      "pricedIn": 0.5,
+      "level": "stock",
+      "scope": "always",
+      "observability": "direct",
+      "status": "todo",
+      "position": {
+        "x": 1430,
+        "y": 30
+      }
+    },
+    {
+      "id": "key_short_interest",
+      "label": "공매도 잔고 비율",
+      "desc": "하방 압력과 숏스퀴즈, 양방향으로 작동한다.",
+      "categoryIds": [
+        "cat_flow"
+      ],
+      "importance": 0.6,
+      "pricedIn": 0.5,
+      "level": "stock",
+      "scope": "always",
+      "observability": "direct",
+      "status": "todo",
+      "position": {
+        "x": 1430,
+        "y": 120
+      }
+    },
+    {
+      "id": "key_margin_balance",
+      "label": "신용융자 잔고 · 미수금 (개별 종목)",
+      "desc": "종목 계층의 레버리지. 급등 종목에 잔고가 몰리면 하락 시 반대매매가 낙폭을 증폭시킨다. 시장 전체 잔고와 갈릴 때가 정보다 — 그래서 별개 노드다.",
+      "categoryIds": [
+        "cat_flow"
+      ],
+      "importance": 0.6,
+      "pricedIn": 0.4,
+      "level": "stock",
+      "scope": "always",
+      "observability": "direct",
+      "status": "todo",
+      "position": {
+        "x": 1430,
+        "y": 210
+      }
+    },
+    {
+      "id": "key_float",
+      "label": "유통물량 · 락업 해제",
+      "desc": "예정된 공급 충격.",
+      "categoryIds": [
+        "cat_flow",
+        "cat_event"
+      ],
+      "importance": 0.55,
+      "pricedIn": 0.35,
+      "level": "stock",
+      "scope": "event",
+      "observability": "derived",
+      "status": "todo",
+      "position": {
+        "x": 1430,
+        "y": 300
+      }
+    },
+    {
+      "id": "key_index_inclusion",
+      "label": "지수 · ETF 편입 이벤트",
+      "desc": "강제 패시브 매수가 발생한다.",
+      "categoryIds": [
+        "cat_flow",
+        "cat_event"
+      ],
+      "importance": 0.5,
+      "pricedIn": 0.3,
+      "level": "stock",
+      "scope": "event",
+      "observability": "direct",
+      "status": "todo",
+      "position": {
+        "x": 1430,
+        "y": 390
+      }
+    },
+    {
+      "id": "key_lending_balance",
+      "label": "대차잔고",
+      "desc": "공매도 선행 신호.",
+      "categoryIds": [
+        "cat_flow"
+      ],
+      "importance": 0.45,
+      "pricedIn": 0.4,
+      "level": "stock",
+      "scope": "always",
+      "observability": "direct",
+      "status": "todo",
+      "position": {
+        "x": 1430,
+        "y": 480
+      }
+    },
+    {
+      "id": "key_basis",
+      "label": "선물 베이시스 · 프로그램 매매",
+      "desc": "단기 급등락의 기계적 원인.",
+      "categoryIds": [
+        "cat_flow"
+      ],
+      "importance": 0.4,
+      "pricedIn": 0.7,
+      "level": "market",
+      "scope": "always",
+      "observability": "direct",
+      "status": "todo",
+      "position": {
+        "x": 1430,
+        "y": 570
+      }
+    },
+    {
+      "id": "key_margin_balance_market",
+      "label": "신용융자 잔고 (시장 전체)",
+      "desc": "시장 전체가 빚으로 얼마나 서 있는가. 개별 종목 잔고와 갈릴 때가 정보다 — 지수는 버티는데 잔고만 쌓이면 반대매매 연쇄의 재료가 축적된 것이다.",
+      "categoryIds": [
+        "cat_flow",
+        "cat_sentiment"
+      ],
+      "importance": 0.65,
+      "pricedIn": 0.35,
+      "level": "market",
+      "scope": "always",
+      "observability": "direct",
+      "status": "todo",
+      "position": {
+        "x": 1430,
+        "y": 660
+      }
+    },
+    {
+      "id": "key_us_margin_debt",
+      "label": "미국 신용융자 잔고 (Margin Debt)",
+      "desc": "FINRA 공시 증거금계좌 차변잔고. 미국 시장 전체가 빚으로 얼마나 서 있는가. 순신용융자잔고를 이 노드와 현금잔고로 쪼갠 이유는 둘이 갈릴 때가 정보이기 때문이다 — 합친 한 숫자로는 현금이 빠져서 악화된 것인지 빚이 늘어서 악화된 것인지 구별되지 않는다. 월간 공시라 한국 일별 잔고보다 느리다.",
+      "categoryIds": [
+        "cat_flow",
+        "cat_sentiment"
+      ],
+      "importance": 0.6,
+      "pricedIn": 0.2,
+      "level": "market",
+      "scope": "always",
+      "observability": "derived",
+      "status": "todo",
+      "position": {
+        "x": 1430,
+        "y": 750
+      }
+    },
+    {
+      "id": "key_us_credit_balance",
+      "label": "미국 증권계좌 현금잔고 (Free Credit Balance)",
+      "desc": "순신용융자잔고의 현금 쪽 다리이자 총현금 대비 시총 비율의 분자. 한국 고객예탁금에 대응한다. 두 다리를 합친 순잔고(−$992B)가 역대 최저인 것은 이 현금이 마른 것과 신용융자가 쌓인 것의 합산 결과이며, 어느 쪽이 주도했는지는 이 노드와 신용융자 잔고를 나란히 봐야 나온다.",
+      "categoryIds": [
+        "cat_flow"
+      ],
+      "importance": 0.55,
+      "pricedIn": 0.2,
+      "level": "market",
+      "scope": "always",
+      "observability": "derived",
+      "status": "todo",
+      "position": {
+        "x": 1430,
+        "y": 840
+      }
+    },
+    {
+      "id": "key_cash_to_mktcap",
+      "label": "총현금 대비 시총 비율 (Cash / Market Cap)",
+      "desc": "시장에 남은 매수 여력. 분자는 증권계좌 현금잔고이고 분모는 S&P500 시총이다. 현금잔고 자체와 갈릴 수 있다 — 현금이 늘어도 시총이 더 빨리 불면 이 비율은 떨어지고, 그 괴리가 곧 화력 고갈이다. 2000년 닷컴 고점과 같은 0.41% 수준.",
+      "categoryIds": [
+        "cat_flow",
+        "cat_valuation"
+      ],
+      "importance": 0.55,
+      "pricedIn": 0.25,
+      "level": "market",
+      "scope": "always",
+      "observability": "derived",
+      "status": "todo",
+      "position": {
+        "x": 1430,
+        "y": 930
+      }
+    },
+    {
+      "id": "key_kr_deposit",
+      "label": "고객예탁금 (증시 대기자금)",
+      "desc": "미국 순신용융자잔고의 현금 쪽 짝. 시장 전체 신용융자 잔고와 반드시 함께 읽는다 — 예탁금은 마르는데 신용만 쌓이면 현금 없는 레버리지이고, 그것이 미국 지표가 한 숫자로 보여주는 상태다. 한국은 두 값을 일별로 따로 공시하므로 굳이 합치지 않는다.",
+      "categoryIds": [
+        "cat_flow"
+      ],
+      "importance": 0.6,
+      "pricedIn": 0.3,
+      "level": "market",
+      "scope": "always",
+      "observability": "direct",
+      "status": "todo",
+      "position": {
+        "x": 1430,
+        "y": 1020
+      }
+    },
+    {
+      "id": "key_kr_cash_to_mktcap",
+      "label": "고객예탁금 대비 시총 비율 (한국)",
+      "desc": "고객예탁금 ÷ 코스피·코스닥 시총. 미국 지표와 개념은 같지만 절대 수준은 나란히 놓을 수 없다 — 분자에 잡히는 현금의 범위가 시장마다 다르다. 반드시 자기 역사 대비 위치로만 읽는다.",
+      "categoryIds": [
+        "cat_flow",
+        "cat_valuation"
+      ],
+      "importance": 0.5,
+      "pricedIn": 0.25,
+      "level": "market",
+      "scope": "always",
+      "observability": "derived",
+      "status": "todo",
+      "position": {
+        "x": 1430,
+        "y": 1110
+      }
+    },
+    {
+      "id": "key_jp_margin_balance",
+      "label": "일본 신용거래 잔고 · 신용배율 (信用倍率)",
+      "desc": "일본 개인 레버리지의 온도계. JPX 주간 공시라 한국·미국보다 갱신이 느리다. 한국 투자자에게 일본 증시 자체보다 중요한 것은 엔캐리 경로인데, 그 경로는 아직 이 지도에 노드가 없다 — 이 노드만으로는 그 리스크를 잡지 못한다.",
+      "categoryIds": [
+        "cat_flow",
+        "cat_sentiment"
+      ],
+      "importance": 0.4,
+      "pricedIn": 0.35,
+      "level": "market",
+      "scope": "always",
+      "observability": "derived",
+      "status": "todo",
+      "position": {
+        "x": 1430,
+        "y": 1200
+      }
+    },
+    {
+      "id": "key_jp_cash_to_mktcap",
+      "label": "가계 현금·예금 대비 시총 비율 (일본)",
+      "desc": "미국 노드와 같은 개념이 아니다 — 미국은 증권계좌 현금, 일본은 가계 전체 현금이라 분자의 범위가 다르고 비율도 자릿수가 다르다. 미국의 0.41%와 나란히 놓으면 오독한다. 실제 관전 포인트는 수준이 아니라 신NISA 이후 이 현금이 증시로 넘어가는 속도다. BOJ 자금순환표가 분기 공시라 시차가 크다.",
+      "categoryIds": [
+        "cat_flow",
+        "cat_valuation"
+      ],
+      "importance": 0.45,
+      "pricedIn": 0.3,
+      "level": "market",
+      "scope": "always",
+      "observability": "estimated",
+      "status": "todo",
+      "position": {
+        "x": 1430,
+        "y": 1290
+      }
+    },
+    {
+      "id": "key_industry_cycle",
+      "label": "산업 사이클 위치",
+      "desc": "개별 기업의 노력을 압도하는 상위 변수.",
+      "categoryIds": [
+        "cat_industry"
+      ],
+      "importance": 0.8,
+      "pricedIn": 0.45,
+      "level": "sector",
+      "scope": "always",
+      "observability": "estimated",
+      "status": "todo",
+      "position": {
+        "x": 1750,
+        "y": -150
+      }
+    },
+    {
+      "id": "key_semi_cycle",
+      "label": "반도체 사이클 (DRAM 가격)",
+      "desc": "한국시장에서는 사실상 준매크로 변수.",
+      "categoryIds": [
+        "cat_industry",
+        "cat_macro"
+      ],
+      "importance": 0.8,
+      "pricedIn": 0.55,
+      "level": "sector",
+      "scope": "conditional",
+      "observability": "direct",
+      "status": "todo",
+      "position": {
+        "x": 1750,
+        "y": -60
+      }
+    },
+    {
+      "id": "key_downstream_demand",
+      "label": "전방산업 수요",
+      "desc": "매출의 실제 원인.",
+      "categoryIds": [
+        "cat_industry"
+      ],
+      "importance": 0.7,
+      "pricedIn": 0.4,
+      "level": "sector",
+      "scope": "always",
+      "observability": "derived",
+      "status": "todo",
+      "position": {
+        "x": 1750,
+        "y": 30
+      }
+    },
+    {
+      "id": "key_regulation",
+      "label": "규제 · 정책 방향",
+      "desc": "보조금·관세 한 줄에 산업 손익이 바뀐다.",
+      "categoryIds": [
+        "cat_industry",
+        "cat_event"
+      ],
+      "importance": 0.7,
+      "pricedIn": 0.35,
+      "level": "sector",
+      "scope": "conditional",
+      "observability": "estimated",
+      "status": "todo",
+      "position": {
+        "x": 1750,
+        "y": 120
+      }
+    },
+    {
+      "id": "key_market_share",
+      "label": "시장점유율 변화",
+      "desc": "매출 성장성의 질을 가르는 분해 항목.",
+      "categoryIds": [
+        "cat_industry",
+        "cat_fundamental"
+      ],
+      "importance": 0.65,
+      "pricedIn": 0.35,
+      "level": "stock",
+      "scope": "always",
+      "observability": "derived",
+      "status": "todo",
+      "position": {
+        "x": 1750,
+        "y": 210
+      }
+    },
+    {
+      "id": "key_moat",
+      "label": "경제적 해자 (진입장벽)",
+      "desc": "마진 지속가능성의 근거.",
+      "categoryIds": [
+        "cat_industry"
+      ],
+      "importance": 0.65,
+      "pricedIn": 0.3,
+      "level": "stock",
+      "scope": "always",
+      "observability": "estimated",
+      "status": "todo",
+      "position": {
+        "x": 1750,
+        "y": 300
+      }
+    },
+    {
+      "id": "key_tech_change",
+      "label": "기술 변화 · 파괴적 혁신",
+      "desc": "밸류에이션 프리미엄과 소멸 리스크가 함께 나오는 원천.",
+      "categoryIds": [
+        "cat_industry"
+      ],
+      "importance": 0.65,
+      "pricedIn": 0.3,
+      "level": "sector",
+      "scope": "always",
+      "observability": "estimated",
+      "status": "todo",
+      "position": {
+        "x": 1750,
+        "y": 390
+      }
+    },
+    {
+      "id": "key_competition",
+      "label": "경쟁강도 · 신규 진입",
+      "desc": "마진 훼손의 선행 신호.",
+      "categoryIds": [
+        "cat_industry"
+      ],
+      "importance": 0.6,
+      "pricedIn": 0.3,
+      "level": "sector",
+      "scope": "always",
+      "observability": "estimated",
+      "status": "todo",
+      "position": {
+        "x": 1750,
+        "y": 480
+      }
+    },
+    {
+      "id": "key_tam",
+      "label": "TAM 및 침투율",
+      "desc": "성장주 밸류에이션의 실제 근거. 신사업의 시장 침투 가속 단계를 본다.",
+      "categoryIds": [
+        "cat_industry",
+        "cat_valuation"
+      ],
+      "importance": 0.6,
+      "pricedIn": 0.35,
+      "level": "sector",
+      "scope": "conditional",
+      "observability": "estimated",
+      "status": "todo",
+      "position": {
+        "x": 1750,
+        "y": 570
+      }
+    },
+    {
+      "id": "key_input_cost",
+      "label": "원재료 투입가",
+      "desc": "원가의 직접 입력값.",
+      "categoryIds": [
+        "cat_industry"
+      ],
+      "importance": 0.55,
+      "pricedIn": 0.5,
+      "level": "sector",
+      "scope": "always",
+      "observability": "direct",
+      "status": "todo",
+      "position": {
+        "x": 1750,
+        "y": 660
+      }
+    },
+    {
+      "id": "key_dilution",
+      "label": "유상증자 · CB · BW (희석)",
+      "desc": "주당 가치를 직접 훼손한다. 한국 소형주 최대 리스크.",
+      "categoryIds": [
+        "cat_event"
+      ],
+      "importance": 0.8,
+      "pricedIn": 0.2,
+      "level": "stock",
+      "scope": "event",
+      "observability": "direct",
+      "status": "todo",
+      "position": {
+        "x": 2070,
+        "y": -150
+      }
+    },
+    {
+      "id": "key_spinoff",
+      "label": "물적분할 · 지배구조 개편",
+      "desc": "한국 시장 고유의 지주사 디스카운트를 유발한다.",
+      "categoryIds": [
+        "cat_event"
+      ],
+      "importance": 0.75,
+      "pricedIn": 0.25,
+      "level": "stock",
+      "scope": "event",
+      "observability": "direct",
+      "status": "todo",
+      "position": {
+        "x": 2070,
+        "y": -60
+      }
+    },
+    {
+      "id": "key_buyback",
+      "label": "자사주 매입 · 소각",
+      "desc": "실질 주주환원 여부 판별. 매입과 소각은 다르다.",
+      "categoryIds": [
+        "cat_event"
+      ],
+      "importance": 0.7,
+      "pricedIn": 0.3,
+      "level": "stock",
+      "scope": "event",
+      "observability": "direct",
+      "status": "todo",
+      "position": {
+        "x": 2070,
+        "y": 30
+      }
+    },
+    {
+      "id": "key_insider",
+      "label": "대주주 지분 변동 · 오너 리스크",
+      "desc": "내부자의 매도는 강한 신호다.",
+      "categoryIds": [
+        "cat_event"
+      ],
+      "importance": 0.65,
+      "pricedIn": 0.25,
+      "level": "stock",
+      "scope": "event",
+      "observability": "direct",
+      "status": "todo",
+      "position": {
+        "x": 2070,
+        "y": 120
+      }
+    },
+    {
+      "id": "key_payout",
+      "label": "배당성향 변화",
+      "desc": "재무 여력에 대한 경영진의 신호. 배당수익률과는 별개다.",
+      "categoryIds": [
+        "cat_event"
+      ],
+      "importance": 0.6,
+      "pricedIn": 0.4,
+      "level": "stock",
+      "scope": "always",
+      "observability": "derived",
+      "status": "todo",
+      "position": {
+        "x": 2070,
+        "y": 210
+      }
+    },
+    {
+      "id": "key_earnings_date",
+      "label": "실적 발표 일정",
+      "desc": "예정된 변동성 이벤트.",
+      "categoryIds": [
+        "cat_event"
+      ],
+      "importance": 0.6,
+      "pricedIn": 0.5,
+      "level": "stock",
+      "scope": "event",
+      "observability": "direct",
+      "status": "todo",
+      "position": {
+        "x": 2070,
+        "y": 300
+      }
+    },
+    {
+      "id": "key_audit_risk",
+      "label": "감사의견 · 관리종목 리스크",
+      "desc": "상장폐지는 영구 손실이다.",
+      "categoryIds": [
+        "cat_event"
+      ],
+      "importance": 0.6,
+      "pricedIn": 0.15,
+      "level": "stock",
+      "scope": "conditional",
+      "observability": "direct",
+      "status": "todo",
+      "position": {
+        "x": 2070,
+        "y": 390
+      }
+    },
+    {
+      "id": "key_litigation",
+      "label": "소송 · 제재 · 회계 이슈",
+      "desc": "저빈도 고충격.",
+      "categoryIds": [
+        "cat_event"
+      ],
+      "importance": 0.55,
+      "pricedIn": 0.2,
+      "level": "stock",
+      "scope": "event",
+      "observability": "direct",
+      "status": "todo",
+      "position": {
+        "x": 2070,
+        "y": 480
+      }
+    },
+    {
+      "id": "key_ma",
+      "label": "M&A · 지분 매각",
+      "desc": "리레이팅 트리거.",
+      "categoryIds": [
+        "cat_event"
+      ],
+      "importance": 0.5,
+      "pricedIn": 0.2,
+      "level": "stock",
+      "scope": "event",
+      "observability": "direct",
+      "status": "todo",
+      "position": {
+        "x": 2070,
+        "y": 570
+      }
+    },
+    {
+      "id": "key_vix",
+      "label": "VIX · V-KOSPI",
+      "desc": "시장 전체 위험선호의 온도계.",
+      "categoryIds": [
+        "cat_sentiment"
+      ],
+      "importance": 0.7,
+      "pricedIn": 0.8,
+      "level": "market",
+      "scope": "always",
+      "observability": "direct",
+      "status": "todo",
+      "position": {
+        "x": 2390,
+        "y": -150
+      }
+    },
+    {
+      "id": "key_consensus",
+      "label": "애널리스트 컨센서스 · 커버리지 변화",
+      "desc": "리비전의 원인이자 재평가 촉매.",
+      "categoryIds": [
+        "cat_sentiment"
+      ],
+      "importance": 0.65,
+      "pricedIn": 0.5,
+      "level": "stock",
+      "scope": "always",
+      "observability": "direct",
+      "status": "todo",
+      "position": {
+        "x": 2390,
+        "y": -60
+      }
+    },
+    {
+      "id": "key_narrative",
+      "label": "테마 · 내러티브 강도",
+      "desc": "펀더멘털을 앞서가는 단기 동력. 가장 취약하지만 단기에 가장 강하다.",
+      "categoryIds": [
+        "cat_sentiment"
+      ],
+      "importance": 0.55,
+      "pricedIn": 0.4,
+      "level": "stock",
+      "scope": "conditional",
+      "observability": "estimated",
+      "status": "todo",
+      "position": {
+        "x": 2390,
+        "y": 30
+      }
+    },
+    {
+      "id": "key_target_price",
+      "label": "목표주가 상하향",
+      "desc": "기관 자금이 움직일 명분.",
+      "categoryIds": [
+        "cat_sentiment"
+      ],
+      "importance": 0.5,
+      "pricedIn": 0.6,
+      "level": "stock",
+      "scope": "always",
+      "observability": "direct",
+      "status": "todo",
+      "position": {
+        "x": 2390,
+        "y": 120
+      }
+    },
+    {
+      "id": "key_put_call",
+      "label": "Put/Call 비율 · 투자심리지표",
+      "desc": "역발상 진입의 근거.",
+      "categoryIds": [
+        "cat_sentiment"
+      ],
+      "importance": 0.45,
+      "pricedIn": 0.7,
+      "level": "market",
+      "scope": "always",
+      "observability": "direct",
+      "status": "todo",
+      "position": {
+        "x": 2390,
+        "y": 210
+      }
+    },
+    {
+      "id": "key_media",
+      "label": "뉴스 · 미디어 노출 강도",
+      "desc": "과열 국면 판별.",
+      "categoryIds": [
+        "cat_sentiment"
+      ],
+      "importance": 0.45,
+      "pricedIn": 0.6,
+      "level": "stock",
+      "scope": "conditional",
+      "observability": "estimated",
+      "status": "todo",
+      "position": {
+        "x": 2390,
+        "y": 300
+      }
+    },
+    {
+      "id": "key_retail_attention",
+      "label": "개인 관심도 (검색량 · 커뮤니티)",
+      "desc": "후행 지표이자 고점 신호.",
+      "categoryIds": [
+        "cat_sentiment"
+      ],
+      "importance": 0.4,
+      "pricedIn": 0.7,
+      "level": "stock",
+      "scope": "conditional",
+      "observability": "estimated",
+      "status": "todo",
+      "position": {
+        "x": 2390,
+        "y": 390
+      }
+    },
+    {
+      "id": "key_retention",
+      "label": "유보율",
+      "desc": "과거 이익 축적의 결과. 현금성자산과 갈릴 수 있다 — 유보는 큰데 현금이 없으면 자산이 설비·재고에 묶여 있다는 뜻이고, 그 괴리가 곧 경고 신호다.",
+      "categoryIds": [
+        "cat_fundamental"
+      ],
+      "importance": 0.6,
+      "pricedIn": 0.35,
+      "level": "stock",
+      "scope": "always",
+      "observability": "derived",
+      "status": "todo",
+      "position": {
+        "x": 470,
+        "y": 1200
       }
     }
   ],
-  "relations": []
+  "relations": [
+    {
+      "id": "rel_01",
+      "source": "key_fed_rate",
+      "target": "key_ust10y",
+      "sourceHandle": "b-src",
+      "targetHandle": "t-tgt",
+      "kind": "causal",
+      "grade": "empirical",
+      "stance": "consensus",
+      "lag": "weeks",
+      "confidence": 0.7,
+      "condition": "단기금리 인상이 장기금리로 전달되지 않는 국면이 있다(2004~2006 그린스펀 코넌드럼).",
+      "brokenLog": []
+    },
+    {
+      "id": "rel_02",
+      "source": "key_ust10y",
+      "target": "key_fwd_per",
+      "sourceHandle": "r-src",
+      "targetHandle": "l-tgt",
+      "kind": "causal",
+      "grade": "structural",
+      "stance": "consensus",
+      "lag": "instant",
+      "confidence": 0.8,
+      "condition": "듀레이션이 긴 성장주에서 강하게 작동. 은행·가치주는 오히려 마진 개선으로 반대 부호가 된다.",
+      "brokenLog": []
+    },
+    {
+      "id": "rel_03",
+      "source": "key_fed_rate",
+      "target": "key_op_growth",
+      "sourceHandle": "r-src",
+      "targetHandle": "l-tgt",
+      "kind": "causal",
+      "grade": "empirical",
+      "stance": "mine",
+      "lag": "months",
+      "confidence": 0.5,
+      "condition": "연준이 경기 과열을 인정하는 국면에서만. 침체 대응 인하 국면에서는 반대로 작동한다. 2004~2006년엔 이 경로가 우세해 금리를 올렸는데도 주가가 올랐다.",
+      "brokenLog": []
+    },
+    {
+      "id": "rel_04",
+      "source": "key_fed_rate",
+      "target": "key_dxy",
+      "sourceHandle": "b-src",
+      "targetHandle": "t-tgt",
+      "kind": "causal",
+      "grade": "structural",
+      "stance": "consensus",
+      "lag": "instant",
+      "confidence": 0.75,
+      "condition": "",
+      "brokenLog": []
+    },
+    {
+      "id": "rel_05",
+      "source": "key_dxy",
+      "target": "key_exchange",
+      "sourceHandle": "b-src",
+      "targetHandle": "t-tgt",
+      "kind": "causal",
+      "grade": "structural",
+      "stance": "consensus",
+      "lag": "instant",
+      "confidence": 0.8,
+      "condition": "",
+      "brokenLog": []
+    },
+    {
+      "id": "rel_06",
+      "source": "key_exchange",
+      "target": "key_opm",
+      "sourceHandle": "r-src",
+      "targetHandle": "l-tgt",
+      "kind": "causal",
+      "grade": "empirical",
+      "stance": "consensus",
+      "lag": "months",
+      "confidence": 0.4,
+      "condition": "해외 생산 비중이 낮은 수출기업에서만. 2010년대 이후 효과가 희석됐고, 원화 약세가 외국인 자금 이탈로 이어져 지수는 오히려 빠지는 경우가 더 잦다.",
+      "brokenLog": [
+        {
+          "id": "brk_seed1",
+          "date": "2022-09-30",
+          "note": "원달러 1,430원까지 급등했으나 수출주 마진 개선은 나타나지 않고 외국인 이탈로 코스피가 함께 하락. 이 화살표를 실선으로 믿으면 안 되는 사례."
+        }
+      ]
+    },
+    {
+      "id": "rel_07",
+      "source": "key_semi_cycle",
+      "target": "key_downstream_demand",
+      "sourceHandle": "b-src",
+      "targetHandle": "t-tgt",
+      "kind": "causal",
+      "grade": "structural",
+      "stance": "consensus",
+      "lag": "months",
+      "confidence": 0.7,
+      "condition": "",
+      "brokenLog": []
+    },
+    {
+      "id": "rel_08",
+      "source": "key_downstream_demand",
+      "target": "key_revenue",
+      "sourceHandle": "l-src",
+      "targetHandle": "r-tgt",
+      "kind": "causal",
+      "grade": "structural",
+      "stance": "consensus",
+      "lag": "months",
+      "confidence": 0.75,
+      "condition": "해당 전방산업 매출 비중이 큰 기업에서만.",
+      "brokenLog": []
+    },
+    {
+      "id": "rel_09",
+      "source": "key_revenue",
+      "target": "key_opm",
+      "sourceHandle": "t-src",
+      "targetHandle": "b-tgt",
+      "kind": "causal",
+      "grade": "empirical",
+      "stance": "consensus",
+      "lag": "weeks",
+      "confidence": 0.6,
+      "condition": "고정비 레버리지가 큰 기업에서 강하게. 원가 상승기에는 매출이 늘어도 마진이 빠진다.",
+      "brokenLog": []
+    },
+    {
+      "id": "rel_10",
+      "source": "key_opm",
+      "target": "key_op_growth",
+      "sourceHandle": "t-src",
+      "targetHandle": "b-tgt",
+      "kind": "causal",
+      "grade": "definitional",
+      "stance": "both",
+      "lag": "instant",
+      "confidence": 0.95,
+      "condition": "영업이익 = 매출 × 영업이익률. 회계 항등식이므로 깨지지 않는다.",
+      "brokenLog": []
+    },
+    {
+      "id": "rel_11",
+      "source": "key_credit_spread",
+      "target": "key_vix",
+      "sourceHandle": "r-src",
+      "targetHandle": "l-tgt",
+      "kind": "causal",
+      "grade": "empirical",
+      "stance": "consensus",
+      "lag": "instant",
+      "confidence": 0.7,
+      "condition": "",
+      "brokenLog": []
+    },
+    {
+      "id": "rel_12",
+      "source": "key_vix",
+      "target": "key_foreign_net_market",
+      "sourceHandle": "l-src",
+      "targetHandle": "r-tgt",
+      "kind": "causal",
+      "grade": "empirical",
+      "stance": "consensus",
+      "lag": "weeks",
+      "confidence": 0.65,
+      "condition": "",
+      "brokenLog": []
+    },
+    {
+      "id": "rel_13",
+      "source": "key_foreign_net_market",
+      "target": "key_foreign_net_stock",
+      "sourceHandle": "b-src",
+      "targetHandle": "t-tgt",
+      "kind": "causal",
+      "grade": "empirical",
+      "stance": "consensus",
+      "lag": "instant",
+      "confidence": 0.6,
+      "condition": "대형주·지수 편입 종목에서 강하게. 중소형주는 시장 수급과 무관하게 움직인다.",
+      "brokenLog": []
+    },
+    {
+      "id": "rel_14",
+      "source": "key_momentum_12m",
+      "target": "key_retail_attention",
+      "sourceHandle": "r-src",
+      "targetHandle": "l-tgt",
+      "kind": "causal",
+      "grade": "empirical",
+      "stance": "consensus",
+      "lag": "weeks",
+      "confidence": 0.6,
+      "condition": "",
+      "brokenLog": []
+    },
+    {
+      "id": "rel_15",
+      "source": "key_retail_attention",
+      "target": "key_narrative",
+      "sourceHandle": "t-src",
+      "targetHandle": "b-tgt",
+      "kind": "causal",
+      "grade": "narrative",
+      "stance": "consensus",
+      "lag": "weeks",
+      "confidence": 0.5,
+      "condition": "",
+      "brokenLog": []
+    },
+    {
+      "id": "rel_16",
+      "source": "key_narrative",
+      "target": "key_momentum_12m",
+      "sourceHandle": "l-src",
+      "targetHandle": "r-tgt",
+      "kind": "causal",
+      "grade": "narrative",
+      "stance": "mine",
+      "lag": "weeks",
+      "confidence": 0.45,
+      "condition": "테마 유행 국면에서만. 유행이 꺾이면 같은 고리가 역방향으로 증폭된다.",
+      "brokenLog": []
+    },
+    {
+      "id": "rel_17",
+      "source": "key_us_margin_debt",
+      "target": "key_vix",
+      "sourceHandle": "r-src",
+      "targetHandle": "l-tgt",
+      "kind": "causal",
+      "grade": "empirical",
+      "stance": "mine",
+      "lag": "unknown",
+      "confidence": 0.5,
+      "condition": "충격이 왔을 때만 작동한다. 평시에는 잔고가 쌓일수록 오히려 변동성이 낮다 — 이것이 이 지표를 진입·청산 신호로 쓸 수 없는 이유다.",
+      "brokenLog": []
+    },
+    {
+      "id": "rel_18",
+      "source": "key_liquidity",
+      "target": "key_us_credit_balance",
+      "sourceHandle": "r-src",
+      "targetHandle": "l-tgt",
+      "kind": "causal",
+      "grade": "empirical",
+      "stance": "consensus",
+      "lag": "months",
+      "confidence": 0.6,
+      "condition": "유동성이 증권계좌까지 내려오는 국면에서만. M2가 늘어도 예금·MMF에 머물면 이 잔고는 움직이지 않는다. 분해 전에는 이 화살표가 비율 노드로 직접 갔지만, 실제 경로는 현금잔고를 거친다.",
+      "brokenLog": []
+    },
+    {
+      "id": "rel_19",
+      "source": "key_cash_to_mktcap",
+      "target": "key_us_equity",
+      "sourceHandle": "l-src",
+      "targetHandle": "r-tgt",
+      "kind": "causal",
+      "grade": "empirical",
+      "stance": "mine",
+      "lag": "years",
+      "confidence": 0.4,
+      "condition": "수년 단위로만 유효하다. 1999년에 이미 같은 수준에 닿았지만 고점까지 반년이 더 걸렸다 — 방향은 알려줘도 시점은 알려주지 않는다.",
+      "brokenLog": []
+    },
+    {
+      "id": "rel_20",
+      "source": "key_margin_balance_market",
+      "target": "key_vix",
+      "sourceHandle": "r-src",
+      "targetHandle": "l-tgt",
+      "kind": "causal",
+      "grade": "structural",
+      "stance": "consensus",
+      "lag": "instant",
+      "confidence": 0.65,
+      "condition": "지수가 담보 유지비율을 깨는 수준까지 빠졌을 때만. 그 위에서는 잔고가 아무리 많아도 조용하다. 반대매매는 계약상 강제되므로 일단 발동하면 재량이 없다.",
+      "brokenLog": []
+    },
+    {
+      "id": "rel_21",
+      "source": "key_vix",
+      "target": "key_margin_balance_market",
+      "sourceHandle": "l-src",
+      "targetHandle": "r-tgt",
+      "kind": "causal",
+      "grade": "structural",
+      "stance": "consensus",
+      "lag": "weeks",
+      "confidence": 0.6,
+      "condition": "변동성이 뛰면 증거금률 인상과 반대매매로 잔고가 강제로 줄어든다. rel_20과 짝을 이뤄 자기증폭 루프가 된다 — 잔고가 다 털려야 루프가 멈춘다.",
+      "brokenLog": []
+    },
+    {
+      "id": "rel_22",
+      "source": "key_margin_balance_market",
+      "target": "key_margin_balance",
+      "sourceHandle": "t-src",
+      "targetHandle": "b-tgt",
+      "kind": "causal",
+      "grade": "empirical",
+      "stance": "consensus",
+      "lag": "instant",
+      "confidence": 0.55,
+      "condition": "레버리지가 몰린 종목에서만. 시장 잔고가 줄어드는 국면에도 테마 주도주에는 오히려 쌓인다 — 그 괴리가 곧 반대매매 1순위 후보다.",
+      "brokenLog": []
+    },
+    {
+      "id": "rel_23",
+      "source": "key_kr_deposit",
+      "target": "key_kr_cash_to_mktcap",
+      "sourceHandle": "b-src",
+      "targetHandle": "t-tgt",
+      "kind": "causal",
+      "grade": "structural",
+      "stance": "consensus",
+      "lag": "instant",
+      "confidence": 0.8,
+      "condition": "분자에만 걸리는 관계다. 예탁금이 늘어도 시총이 더 빨리 불면 비율은 떨어진다 — rel_18과 같은 구조이며, 이것이 두 노드를 나눠 둔 이유다.",
+      "brokenLog": []
+    },
+    {
+      "id": "rel_24",
+      "source": "key_kr_deposit",
+      "target": "key_margin_balance_market",
+      "sourceHandle": "t-src",
+      "targetHandle": "b-tgt",
+      "kind": "causal",
+      "grade": "empirical",
+      "stance": "mine",
+      "lag": "weeks",
+      "confidence": 0.4,
+      "condition": "같은 위험선호가 둘을 함께 밀어올리는 국면에서만. 확신도를 낮게 둔 이유는 이 화살표가 맞을 때보다 깨질 때가 더 중요하기 때문이다 — 예탁금은 마르는데 신용만 쌓이는 역행 구간이 현금 없는 레버리지이고, 반대매매에 가장 취약한 조합이다.",
+      "brokenLog": []
+    },
+    {
+      "id": "rel_25",
+      "source": "key_vix",
+      "target": "key_jp_margin_balance",
+      "sourceHandle": "l-src",
+      "targetHandle": "r-tgt",
+      "kind": "causal",
+      "grade": "empirical",
+      "stance": "consensus",
+      "lag": "weeks",
+      "confidence": 0.5,
+      "condition": "글로벌 위험회피가 일본 개인 신용까지 내려오는 국면에서만. 주간 공시라 반응을 관측하는 시점 자체가 이미 늦다.",
+      "brokenLog": []
+    },
+    {
+      "id": "rel_26",
+      "source": "key_jp_cash_to_mktcap",
+      "target": "key_jp_margin_balance",
+      "sourceHandle": "t-src",
+      "targetHandle": "b-tgt",
+      "kind": "causal",
+      "grade": "narrative",
+      "stance": "mine",
+      "lag": "years",
+      "confidence": 0.35,
+      "condition": "신NISA로 가계 현금이 증시로 이동한다는 이야기가 유지되는 동안만. 30년간 움직이지 않던 자금이라 전제 자체가 아직 검증되지 않았다 — 등급을 내러티브적으로 둔 이유다.",
+      "brokenLog": []
+    },
+    {
+      "id": "rel_27",
+      "source": "key_us_credit_balance",
+      "target": "key_cash_to_mktcap",
+      "sourceHandle": "b-src",
+      "targetHandle": "t-tgt",
+      "kind": "causal",
+      "grade": "structural",
+      "stance": "consensus",
+      "lag": "instant",
+      "confidence": 0.8,
+      "condition": "분자에만 걸리는 관계다. 현금잔고가 늘어도 시총이 더 빨리 불면 비율은 떨어진다 — 한국의 rel_23과 같은 구조다.",
+      "brokenLog": []
+    },
+    {
+      "id": "rel_28",
+      "source": "key_us_credit_balance",
+      "target": "key_us_margin_debt",
+      "sourceHandle": "t-src",
+      "targetHandle": "b-tgt",
+      "kind": "causal",
+      "grade": "empirical",
+      "stance": "mine",
+      "lag": "weeks",
+      "confidence": 0.4,
+      "condition": "같은 위험선호가 둘을 함께 밀어올리는 국면에서만. 이 화살표는 맞을 때보다 깨질 때가 중요하다 — 현금은 마르는데 신용만 쌓이는 역행 구간이 순신용융자잔고를 역대 최저로 끌어내린 실제 경로이고, 합산 숫자로는 그 구별이 사라진다. 한국의 rel_24와 같은 구조다.",
+      "brokenLog": []
+    },
+    {
+      "id": "rel_29",
+      "source": "key_vix",
+      "target": "key_us_margin_debt",
+      "sourceHandle": "l-src",
+      "targetHandle": "r-tgt",
+      "kind": "causal",
+      "grade": "structural",
+      "stance": "consensus",
+      "lag": "weeks",
+      "confidence": 0.6,
+      "condition": "마진콜이 발동하는 수준까지 빠졌을 때만. Reg T 유지증거금은 계약상 강제되므로 재량이 없다. rel_17과 짝을 이뤄 한국(rel_20·rel_21)과 같은 자기증폭 루프가 된다.",
+      "brokenLog": []
+    }
+  ]
 }

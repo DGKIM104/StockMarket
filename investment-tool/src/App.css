@@ -42,10 +42,14 @@ body { font-family: var(--sans); color: var(--ink); background: var(--bg); }
 }
 
 /* ── 툴바 ── */
+/* 렌즈 바까지 같은 줄에 태운다. 오른쪽 끝(right)까지 폭을 주고 wrap을 허용해서
+   창이 좁아지면 줄바꿈으로 흘러내리게 — 세로 공간은 필요할 때만 쓴다. */
 .toolbar {
-  position: absolute; left: 12px; top: 12px; z-index: 5;
-  display: flex; flex-wrap: wrap; gap: 6px;
+  position: absolute; left: 12px; right: 12px; top: 12px; z-index: 5;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+  pointer-events: none;
 }
+.toolbar > * { pointer-events: auto; }
 .btn {
   font-family: var(--sans); font-size: 12.5px;
   padding: 6px 12px; border-radius: 4px;
@@ -68,6 +72,48 @@ body { font-family: var(--sans); color: var(--ink); background: var(--bg); }
 .canvas-badge__count {
   font-family: var(--mono); font-size: 11.5px; color: var(--ink-faint);
   display: inline-flex; align-items: center; padding: 0 4px;
+}
+
+.btn--mini {
+  font-size: 11px; padding: 2px 7px; border-radius: 3px;
+  color: var(--ink-soft);
+}
+
+/* ── 렌즈(Layer) 전환 바 ── */
+/* 툴바 안에 인라인으로 얹힌다(절대 위치 아님). 세로로 쌓지 않고 한 줄로 눕혀
+   캔버스 위쪽을 한 줄만 차지하게 한다. */
+.lensbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px;
+  background: rgba(255,255,255,0.92);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  border: 1px solid var(--line); border-radius: 4px;
+  padding: 3px 9px;
+}
+.lensbar__row { display: flex; align-items: center; gap: 6px; }
+/* 라벨·선택값 모두 버튼(.btn)과 같은 12.5px — 툴바 한 줄 안에서 글자 크기가 튀지 않게 */
+.lensbar__label {
+  font-family: var(--sans); font-size: 12.5px;
+  color: var(--ink-soft); white-space: nowrap;
+}
+.lensbar__select {
+  width: auto; font-size: 12.5px; padding: 5px 8px;
+}
+.lensbar__legend {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 3px 10px;
+  border-left: 1px solid var(--line); padding-left: 10px;
+}
+.lensbar__legendrow { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 8px; }
+.lensbar__legendtag {
+  font-family: var(--mono); font-size: 9.5px; letter-spacing: .06em;
+  color: var(--ink-faint); background: #eef1f6;
+  border-radius: 2px; padding: 1px 4px;
+}
+.lensbar__key {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 11px; color: var(--ink-soft);
+}
+.lensbar__swatch {
+  width: 9px; height: 9px; border-radius: 2px; display: inline-block;
 }
 
 /* 선택 모드: 드래그가 박스 선택이라는 걸 알리는 십자 커서 */
@@ -99,7 +145,9 @@ body { font-family: var(--sans); color: var(--ink); background: var(--bg); }
   text-align: center;
   transition: box-shadow .1s ease, border-color .1s ease;
 }
-.imp-node__label { font-size: 13px; line-height: 1.3; }
+/* 라벨과 렌즈 배지는 같은 크기로 유지한다 — 한 규칙에 묶어 어긋나지 않게 한다. */
+.imp-node__label,
+.imp-node__badge { font-size: 13px; line-height: 1.3; }
 .imp-node__tags {
   display: flex; flex-wrap: wrap; gap: 2px 7px; justify-content: center;
   margin-top: 2px;
@@ -166,6 +214,22 @@ body { font-family: var(--sans); color: var(--ink); background: var(--bg); }
 .field__input:focus { outline: none; border-color: #d23f56; }
 .field__input--area { resize: vertical; min-height: 64px; line-height: 1.5; }
 select.field__input { cursor: pointer; }
+
+/* 파생 값(주목도) — 편집할 수 없는 값이라는 걸 배경으로 구분 */
+.field--derived {
+  background: #f7f9fc; border: 1px solid var(--line); border-radius: 4px;
+  padding: 9px 11px;
+}
+.field--derived .field__note { margin-top: 2px; }
+
+/* 깨진 사례 로그 */
+.breaklog { display: flex; flex-direction: column; gap: 5px; margin-top: 2px; }
+.breaklog__row { display: flex; align-items: center; gap: 6px; }
+.breaklog__date {
+  font-family: var(--mono); font-size: 10.5px; color: var(--ink-faint);
+  white-space: nowrap;
+}
+.breaklog__note { flex: 1; font-size: 12.5px; padding: 5px 8px; }
 
 /* 인스펙터 태그 피커 (다중 선택 토글) */
 .tag-picker { display: flex; flex-wrap: wrap; gap: 6px; }

@@ -1,14 +1,11 @@
 import { Handle, Position } from "@xyflow/react";
 
 // 파라미터(노드) 커스텀 렌더.
-// 중요도(importance)는 "테두리 색·굵기"로만 강조한다.
-//   크기·폰트 크기는 일정하게 유지 — 덜 중요한 노드도 똑같이 읽혀야 하므로.
+// 색·굵기는 "지금 활성화된 노드 렌즈"가 결정한다 — App.jsx가 attributes.js의 렌즈로 계산해
+// data.visual로 넘겨준다. 이 컴포넌트는 무엇을 강조할지 스스로 판단하지 않는다.
+//   크기·폰트 크기는 렌즈와 무관하게 항상 일정하게 유지 — 덜 중요한 노드도 똑같이 읽혀야 하므로.
 export default function ImportanceNode({ data, selected }) {
-  const hot = data.importance ?? 0.5;         // 0~1
-
-  const borderColor = `hsl(${lerp(215, 353, hot)}, ${lerp(15, 72, hot)}%, ${lerp(60, 55, hot)}%)`;
-  const textColor   = hot > 0.66 ? "#d23f56" : "var(--ink)";
-  const borderWidth = lerp(1, 3, hot);        // 중요할수록 테두리 굵게 (유일한 강조 수단)
+  const { borderColor, borderWidth, textColor } = data.visual;
 
   return (
     <div
@@ -31,6 +28,11 @@ export default function ImportanceNode({ data, selected }) {
       <div className="imp-node__label" style={{ color: textColor }}>
         {data.label}
       </div>
+      {data.badge && (
+        <div className="imp-node__badge" style={{ color: borderColor }}>
+          {data.badge}
+        </div>
+      )}
       {data.tags?.length > 0 && (
         <div className="imp-node__tags">
           {data.tags.map((t) => (
@@ -44,8 +46,4 @@ export default function ImportanceNode({ data, selected }) {
       <Handle type="target" position={Position.Bottom} id="b-tgt" />
     </div>
   );
-}
-
-function lerp(a, b, t) {
-  return a + (b - a) * Math.max(0, Math.min(1, t));
 }

@@ -5,7 +5,10 @@ import {
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 import ImportanceNode from "./ImportanceNode";
-import { loadGraph, saveGraph, newNode, normalize, makeId } from "./store";
+import { loadGraph, saveGraph, newNode, newRelation, normalize, makeId } from "./store";
+import {
+  NODE_ATTRS, REL_ATTRS, NODE_LENSES, REL_LENSES, attentionOf, levelRankOf,
+} from "./attributes";
 // 값은 store.js가 읽으므로 여기선 쓰지 않지만, 지우면 안 된다 —
 // Vite HMR의 import.meta.hot.accept()는 "직접 import한 의존"만 받을 수 있어서,
 // 이 import가 없으면 아래 accept("./graph.json")이 바인딩되지 않고 경로 ②가
@@ -18,10 +21,15 @@ const nodeTypes = { importance: ImportanceNode };
 
 // 분류별로 세로 열, 그 안에서 노드를 아래로 쌓는 초기 배치.
 // 태그(다대다)이므로 "첫 번째 태그"를 기준 열로 삼는다. position이 있으면 그 값을 존중.
-function toFlowNodes(graph) {
+//
+// 색·굵기는 활성 노드 렌즈(lens)가 정한다 — 노드는 스스로 무엇을 강조할지 판단하지 않는다.
+// 한 번에 렌즈 하나만 활성이므로 시각 채널이 충돌할 수 없다(glossary "Layer" 절).
+function toFlowNodes(graph, lens) {
   const colX = {};
   graph.categories.forEach((c, i) => { colX[c.id] = 120 + i * 300; });
   const catLabel = Object.fromEntries(graph.categories.map((c) => [c.id, c.label]));
+  // 분류 렌즈가 쓰는 색. graph.json의 categories[].color가 여기서 처음 실제로 쓰인다.
+  const ctx = { categoryColor: Object.fromEntries(graph.categories.map((c) => [c.id, c.color])) };
   const countInCol = {};
   return graph.nodes.map((n) => {
     const ids = n.categoryIds ?? [];
@@ -34,22 +42,96 @@ function toFlowNodes(graph) {
       id: n.id,
       type: "importance",
       position: pos,
-      data: { label: n.label, desc: n.desc, importance: n.importance, tags },
+      data: {
+        label: n.label,
+        desc: n.desc,
+        tags,
+        visual: lens.style(n, ctx),
+        badge: lens.badge ? lens.badge(n) : null,
+      },
     };
   });
 }
 
-function toFlowEdges(graph, selectedEdgeId) {
+// 핸들 id 규약: 같은 위치에 "<위치>-src"(source 타입)와 "<위치>-tgt"(target 타입)가 겹쳐 있다.
+// 엣지의 sourceHandle에는 반드시 -src, targetHandle에는 반드시 -tgt가 들어가야 한다 —
+// 타입이 어긋난 핸들을 가리키면 React Flow가 그 엣지를 아예 그리지 않고 화살표가 조용히 사라진다.
+const asSourceHandle = (h) => (h ? h.replace(/-tgt$/, "-src") : null);
+const asTargetHandle = (h) => (h ? h.replace(/-src$/, "-tgt") : null);
+
+// 선의 색·굵기·형태는 활성 관계 렌즈가 정한다. 기본 렌즈("등급")에서
+// 정의적=굵은 실선 / 구조적=실선 / 경험적=파선 / 내러티브적=점선으로 갈린다.
+function toFlowEdges(graph, selectedEdgeId, lens) {
+  // "계층 교차" 렌즈가 양 끝 노드의 계층을 봐야 하므로 함께 넘긴다.
+  const ctx = { levelRank: Object.fromEntries(graph.nodes.map((n) => [n.id, levelRankOf(n)])) };
   return graph.relations.map((r) => {
     const on = r.id === selectedEdgeId;
+    const v = lens.style(r, ctx);
+    const stroke = on ? "#d23f56" : v.stroke;
+    const strokeWidth = on ? Math.max(2.5, v.strokeWidth) : v.strokeWidth;
     return {
       id: r.id, source: r.source, target: r.target,
-      sourceHandle: r.sourceHandle ?? null, targetHandle: r.targetHandle ?? null,
+      // 타입을 바로잡아 그린다 — 이미 잘못 저장된 관계도 보이게 하려고(그리지 않으면 원인을 찾을 수 없다).
+      sourceHandle: asSourceHandle(r.sourceHandle), targetHandle: asTargetHandle(r.targetHandle),
       animated: false, type: "smoothstep", selected: on,
-      style: { stroke: on ? "#d23f56" : "#c77d1a", strokeWidth: on ? 2.5 : 1.5 },
-      markerEnd: { type: MarkerType.ArrowClosed, color: on ? "#d23f56" : "#c77d1a", width: 18, height: 18 },
+      style: { stroke, strokeWidth, strokeDasharray: v.dash ?? undefined },
+      markerEnd: { type: MarkerType.ArrowClosed, color: stroke, width: 18, height: 18 },
     };
   });
+}
+
+// 인스펙터 입력칸. attributes.js의 속성 정의 하나를 받아 종류에 맞는 편집기를 그린다.
+// 속성을 표에 한 줄 추가하면 이 함수가 입력칸을 자동으로 만들어준다.
+function AttrField({ attr, value, onChange }) {
+  if (attr.kind === "ordinal") {
+    const v = value ?? attr.default;
+    return (
+      <div className="field">
+        <div className="field__labelrow">
+          <span className="field__label">{attr.label}</span>
+          <span className="field__num">{v.toFixed(2)}</span>
+        </div>
+        <input
+          type="range" min="0" max="1" step="0.05"
+          value={v}
+          onChange={(e) => onChange(parseFloat(e.target.value))}
+        />
+        <p className="field__note">{attr.note}</p>
+      </div>
+    );
+  }
+  if (attr.kind === "categorical") {
+    return (
+      <div className="field">
+        <span className="field__label">{attr.label}</span>
+        <select
+          className="field__input"
+          value={value ?? attr.default}
+          onChange={(e) => onChange(e.target.value)}
+        >
+          {attr.options.map((o) => (
+            <option key={o.value} value={o.value}>{o.label}</option>
+          ))}
+        </select>
+        <p className="field__note">{attr.note}</p>
+      </div>
+    );
+  }
+  if (attr.kind === "text") {
+    return (
+      <div className="field">
+        <span className="field__label">{attr.label}</span>
+        <textarea
+          className="field__input field__input--area"
+          value={value ?? ""}
+          placeholder="예) 실질금리가 오를 때만 / 연착륙 국면에서만"
+          onChange={(e) => onChange(e.target.value)}
+        />
+        <p className="field__note">{attr.note}</p>
+      </div>
+    );
+  }
+  return null; // kind: "log"은 전용 UI가 따로 있다
 }
 
 export default function App() {
@@ -59,6 +141,13 @@ export default function App() {
   const [saved, setSaved] = useState(true);
   const [selectMode, setSelectMode] = useState(false); // true: 드래그 = 박스 선택, false: 드래그 = 캔버스 이동
   const [multiSelectedIds, setMultiSelectedIds] = useState([]); // 박스/Shift로 다중 선택된 노드 id들
+
+  // 활성 렌즈(Layer). 노드 렌즈 하나 + 관계 렌즈 하나만 켜진다.
+  // 렌즈는 화면을 보는 방식일 뿐 데이터가 아니므로 graph.json에 저장하지 않는다.
+  const [nodeLensId, setNodeLensId] = useState(NODE_LENSES[0].id);
+  const [relLensId, setRelLensId] = useState(REL_LENSES[0].id);
+  const nodeLens = NODE_LENSES.find((l) => l.id === nodeLensId) ?? NODE_LENSES[0];
+  const relLens = REL_LENSES.find((l) => l.id === relLensId) ?? REL_LENSES[0];
 
   // 이번 graph 변경이 "사용자 편집"인지 "파일에서 온 갱신"인지 구분하는 플래그.
   // 파일에서 온 갱신(HMR/초기)은 다시 저장하지 않는다(내 편집 덮어쓰기 방지).
@@ -76,12 +165,17 @@ export default function App() {
   };
 
   // 정본 → 뷰
-  const flowNodes = useMemo(() => toFlowNodes(graph), [graph]);
-  const flowEdges = useMemo(() => toFlowEdges(graph, selectedEdgeId), [graph, selectedEdgeId]);
+  const flowNodes = useMemo(() => toFlowNodes(graph, nodeLens), [graph, nodeLens]);
+  const flowEdges = useMemo(
+    () => toFlowEdges(graph, selectedEdgeId, relLens),
+    [graph, selectedEdgeId, relLens],
+  );
   const [nodes, setNodes, onNodesChange] = useNodesState(flowNodes);
   const [edges, setEdges, onEdgesChange] = useEdgesState(flowEdges);
-  useEffect(() => { setNodes(toFlowNodes(graph)); }, [graph, setNodes]);
-  useEffect(() => { setEdges(toFlowEdges(graph, selectedEdgeId)); }, [graph, selectedEdgeId, setEdges]);
+  useEffect(() => { setNodes(toFlowNodes(graph, nodeLens)); }, [graph, nodeLens, setNodes]);
+  useEffect(() => {
+    setEdges(toFlowEdges(graph, selectedEdgeId, relLens));
+  }, [graph, selectedEdgeId, relLens, setEdges]);
 
   // 내가 마지막으로 저장한 내용의 직렬화 값. saveGraph → 파일 변경 → HMR로 되돌아오는
   // 갱신을 "외부(Claude 등)에서 고친 갱신"과 구분해, 되돌아온 것이면 실행취소 이력을 지우지 않는다.
@@ -250,6 +344,41 @@ export default function App() {
   }, [undo, redo]);
   const patchNode = (id, patch) =>
     editGraph((g) => ({ ...g, nodes: g.nodes.map((n) => n.id === id ? { ...n, ...patch } : n) }));
+  const patchRelation = (id, patch) =>
+    editGraph((g) => ({
+      ...g,
+      relations: g.relations.map((r) => r.id === id ? { ...r, ...patch } : r),
+    }));
+
+  // 깨진 사례 로그 — 이 화살표가 실제로 어긋난 날짜와 이유를 쌓는다.
+  // 이게 쌓이면서 경험적·내러티브적 화살표의 확신도가 조정되고, 지도가 교과서에서 나의 경험으로 바뀐다.
+  const addBreak = (relId) => {
+    const today = new Date().toISOString().slice(0, 10);
+    editGraph((g) => ({
+      ...g,
+      relations: g.relations.map((r) =>
+        r.id === relId
+          ? { ...r, brokenLog: [...(r.brokenLog ?? []), { id: makeId("brk"), date: today, note: "" }] }
+          : r
+      ),
+    }));
+  };
+  const patchBreak = (relId, breakId, note) =>
+    editGraph((g) => ({
+      ...g,
+      relations: g.relations.map((r) =>
+        r.id === relId
+          ? { ...r, brokenLog: (r.brokenLog ?? []).map((b) => (b.id === breakId ? { ...b, note } : b)) }
+          : r
+      ),
+    }));
+  const removeBreak = (relId, breakId) =>
+    editGraph((g) => ({
+      ...g,
+      relations: g.relations.map((r) =>
+        r.id === relId ? { ...r, brokenLog: (r.brokenLog ?? []).filter((b) => b.id !== breakId) } : r
+      ),
+    }));
   // 태그(분류) 토글 — 있으면 빼고 없으면 더함 (다대다)
   const toggleCategory = (id, catId) =>
     editGraph((g) => ({
@@ -317,7 +446,10 @@ export default function App() {
     let source = c.source, target = c.target, sourceHandle = c.sourceHandle, targetHandle = c.targetHandle;
     if (start && start.nodeId === c.target) {
       source = c.target; target = c.source;
-      sourceHandle = c.targetHandle; targetHandle = c.sourceHandle;
+      // 핸들도 함께 넘겨야 하는데, id를 그대로 맞바꾸면 타입이 어긋난다(source 자리에 -tgt 핸들이 들어감).
+      // 그러면 관계는 저장되지만 화살표가 화면에 그려지지 않는다. 위치는 유지하고 타입만 뒤집는다.
+      sourceHandle = asSourceHandle(c.targetHandle);
+      targetHandle = asTargetHandle(c.sourceHandle);
     }
 
     if (!source || !target || source === target) return;
@@ -326,11 +458,7 @@ export default function App() {
       if (dup) return g;
       return {
         ...g,
-        relations: [...g.relations, {
-          id: makeId("rel"), source, target,
-          sourceHandle: sourceHandle ?? null, targetHandle: targetHandle ?? null,
-          kind: "causal",
-        }],
+        relations: [...g.relations, newRelation({ source, target, sourceHandle, targetHandle })],
       };
     });
   }, []);
@@ -435,6 +563,51 @@ export default function App() {
           <span className={`save-state ${saved ? "is-saved" : "is-saving"}`}>
             {saved ? "graph.json 저장됨" : "저장 중…"}
           </span>
+
+          {/* 렌즈(Layer) 전환. 같은 지도를 다른 관점으로 볼 뿐, 아무것도 지우지 않는다.
+              한 번에 노드 렌즈 하나 + 관계 렌즈 하나만 활성이므로 시각 채널이 충돌하지 않는다.
+              툴바와 같은 줄에 둔다 — 캔버스(노드 표시 공간)를 세로로 잠식하지 않기 위해. */}
+          <div className="lensbar">
+            <label className="lensbar__row">
+              <span className="lensbar__label">노드 렌즈</span>
+              <select
+                className="field__input lensbar__select"
+                value={nodeLensId}
+                onChange={(e) => setNodeLensId(e.target.value)}
+              >
+                {NODE_LENSES.map((l) => <option key={l.id} value={l.id}>{l.label}</option>)}
+              </select>
+            </label>
+            <label className="lensbar__row">
+              <span className="lensbar__label">관계 렌즈</span>
+              <select
+                className="field__input lensbar__select"
+                value={relLensId}
+                onChange={(e) => setRelLensId(e.target.value)}
+              >
+                {REL_LENSES.map((l) => <option key={l.id} value={l.id}>{l.label}</option>)}
+              </select>
+            </label>
+            {/* 범례는 렌즈별로 나눠 보여준다 — 섞으면 어느 쪽 색인지 알 수 없다.
+                순서형 렌즈(중요도·선반영도·확신도)는 연속 색이라 범례가 없다. */}
+            {(nodeLens.legend || relLens.legend) && (
+              <div className="lensbar__legend">
+                {[["노드", nodeLens.legend], ["관계", relLens.legend]].map(([tag, legend]) =>
+                  legend ? (
+                    <div className="lensbar__legendrow" key={tag}>
+                      <span className="lensbar__legendtag">{tag}</span>
+                      {legend.map((g) => (
+                        <span className="lensbar__key" key={`${g.label}-${g.color}`}>
+                          <i className="lensbar__swatch" style={{ background: g.color }} />
+                          {g.label}
+                        </span>
+                      ))}
+                    </div>
+                  ) : null
+                )}
+              </div>
+            )}
+          </div>
         </div>
 
         <div className="canvas-badge">
@@ -468,6 +641,53 @@ export default function App() {
                 왼쪽 파라미터가 오른쪽 파라미터에 영향을 줍니다. 방향을 바꾸려면 캔버스에서 선 끝점을 다른 노드로 끌어 놓으세요.
               </p>
             </div>
+
+            {/* 관계는 "법칙"이 아니라 "검증 대상 가설"로 다룬다 — 등급·조건·시차·입장을 달아 반증 가능하게 만든다. */}
+            {REL_ATTRS.filter((a) => a.kind !== "log").map((attr) => (
+              <AttrField
+                key={attr.field}
+                attr={attr}
+                value={selectedEdge[attr.field]}
+                onChange={(v) => patchRelation(selectedEdge.id, { [attr.field]: v })}
+              />
+            ))}
+
+            <div className="field">
+              <div className="field__labelrow">
+                <span className="field__label">깨진 사례</span>
+                <button className="btn btn--mini" onClick={() => addBreak(selectedEdge.id)}>
+                  + 오늘 날짜로 추가
+                </button>
+              </div>
+              {(selectedEdge.brokenLog ?? []).length === 0 ? (
+                <p className="field__note">
+                  아직 없습니다. 이 화살표가 실제로 어긋났을 때 기록해두면 확신도를 조정할 근거가 남습니다.
+                  적어두지 않으면 내 판단이 틀렸다는 것조차 알 수 없습니다.
+                </p>
+              ) : (
+                <div className="breaklog">
+                  {(selectedEdge.brokenLog ?? []).map((b) => (
+                    <div className="breaklog__row" key={b.id}>
+                      <span className="breaklog__date">{b.date}</span>
+                      <input
+                        className="field__input breaklog__note"
+                        value={b.note}
+                        placeholder="무엇이 어떻게 어긋났는지"
+                        onChange={(e) => patchBreak(selectedEdge.id, b.id, e.target.value)}
+                      />
+                      <button
+                        className="btn btn--mini"
+                        title="이 사례 삭제"
+                        onClick={() => removeBreak(selectedEdge.id, b.id)}
+                      >
+                        ×
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
             <button className="btn btn--danger" onClick={() => deleteRelation(selectedEdge.id)}>
               이 관계 삭제
             </button>
@@ -513,18 +733,25 @@ export default function App() {
               />
             </div>
 
-            <div className="field">
-              <div className="field__labelrow">
-                <span className="field__label">중요도</span>
-                <span className="field__num">{(selected.importance ?? 0.5).toFixed(2)}</span>
-              </div>
-              <input
-                type="range" min="0" max="1" step="0.05"
-                value={selected.importance ?? 0.5}
-                onChange={(e) => patchNode(selected.id, { importance: parseFloat(e.target.value) })}
+            {/* 속성 입력칸은 attributes.js의 표를 훑어 자동 생성된다.
+                속성을 한 줄 추가하면 입력칸과 렌즈가 함께 생긴다. */}
+            {NODE_ATTRS.map((attr) => (
+              <AttrField
+                key={attr.field}
+                attr={attr}
+                value={selected[attr.field]}
+                onChange={(v) => patchNode(selected.id, { [attr.field]: v })}
               />
+            ))}
+
+            <div className="field field--derived">
+              <div className="field__labelrow">
+                <span className="field__label">주목도 (파생)</span>
+                <span className="field__num">{attentionOf(selected).toFixed(2)}</span>
+              </div>
               <p className="field__note">
-                사람이 매기는 주관적 점수. 높이면 노드가 커지고 붉어집니다.
+                중요도 × (1 − 선반영도). <b>저장하지 않는 파생 값</b>입니다 — 두 입력을 겹쳐 보는 뷰일 뿐,
+                어떤 판단도 대체하지 않습니다. 영향력이 커도 이미 선반영되었다면 지금 볼 가치는 낮습니다.
               </p>
             </div>
 
