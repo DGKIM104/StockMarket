@@ -7,7 +7,7 @@ import "@xyflow/react/dist/style.css";
 import ImportanceNode from "./ImportanceNode";
 import { loadGraph, saveGraph, newNode, newRelation, normalize, makeId } from "./store";
 import {
-  NODE_ATTRS, REL_ATTRS, NODE_LENSES, REL_LENSES, attentionOf, levelRankOf,
+  NODE_ATTRS, REL_ATTRS, NODE_LENSES, REL_LENSES, attentionOf, levelRankOf, NODE_FILTER_DIM_STYLE,
 } from "./attributes";
 // 값은 store.js가 읽으므로 여기선 쓰지 않지만, 지우면 안 된다 —
 // Vite HMR의 import.meta.hot.accept()는 "직접 import한 의존"만 받을 수 있어서,
@@ -19,12 +19,38 @@ import "./App.css";
 
 const nodeTypes = { importance: ImportanceNode };
 
+// 인스펙터 표시 방식. 지도(캔버스)를 넓게 쓰고 싶을 때 패널을 접을 수 있게 한다.
+//  always — 오른쪽에 고정. 캔버스와 자리를 나눠 쓴다(기존 동작).
+//  auto   — 노드/관계선을 고를 때만 캔버스 위에 떠서 나타난다. 캔버스 폭이 변하지 않아
+//           선택할 때마다 지도가 흔들리지 않는다.
+//  hidden — 표시하지 않는다. 선택은 되지만 편집칸은 뜨지 않는다.
+const INSPECTOR_MODES = [
+  { id: "always", label: "항상표시" },
+  { id: "auto", label: "자동숨김" },
+  { id: "hidden", label: "항상숨김" },
+];
+// 보는 방식일 뿐 데이터가 아니므로 렌즈와 마찬가지로 graph.json에는 저장하지 않는다.
+// 다만 새로고침마다 되돌아오면 성가시므로 브라우저에만 남긴다.
+const INSPECTOR_MODE_KEY = "investment-tool:inspectorMode";
+function loadInspectorMode() {
+  try {
+    const v = localStorage.getItem(INSPECTOR_MODE_KEY);
+    return INSPECTOR_MODES.some((m) => m.id === v) ? v : "always";
+  } catch {
+    return "always"; // 저장소가 막힌 환경(사생활 보호 모드 등)에서도 화면은 떠야 한다
+  }
+}
+
 // 분류별로 세로 열, 그 안에서 노드를 아래로 쌓는 초기 배치.
 // 태그(다대다)이므로 "첫 번째 태그"를 기준 열로 삼는다. position이 있으면 그 값을 존중.
 //
 // 색·굵기는 활성 노드 렌즈(lens)가 정한다 — 노드는 스스로 무엇을 강조할지 판단하지 않는다.
 // 한 번에 렌즈 하나만 활성이므로 시각 채널이 충돌할 수 없다(glossary "Layer" 절).
-function toFlowNodes(graph, lens) {
+//
+// 2차 필터(filterValue)는 렌즈 위에 얹는 추가 선택이다 — 렌즈의 근거 속성값 하나를 고르면
+// 그 값에 해당하는 노드만 렌즈 색을 그대로 받고, 나머지는 전부 공통 회색(NODE_FILTER_DIM_STYLE)으로
+// 가라앉는다. 렌즈 자체를 바꾸는 게 아니라 "지금 이 렌즈에서 한 그룹만 도드라져 보이게" 하는 것뿐이다.
+function toFlowNodes(graph, lens, filterValue) {
   const colX = {};
   graph.categories.forEach((c, i) => { colX[c.id] = 120 + i * 300; });
   const catLabel = Object.fromEntries(graph.categories.map((c) => [c.id, c.label]));
@@ -37,7 +63,8 @@ function toFlowNodes(graph, lens) {
     const idx = countInCol[primary] ?? 0;
     countInCol[primary] = idx + 1;
     const pos = n.position ?? { x: colX[primary] ?? 100, y: 120 + idx * 110 };
-    const tags = ids.map((id) => ({ id, label: catLabel[id] ?? id }));
+    const tags = lens.showTags === false ? [] : ids.map((id) => ({ id, label: catLabel[id] ?? id }));
+    const dimmed = filterValue != null && lens.filter && !lens.filter.matches(n, filterValue);
     return {
       id: n.id,
       type: "importance",
@@ -46,8 +73,8 @@ function toFlowNodes(graph, lens) {
         label: n.label,
         desc: n.desc,
         tags,
-        visual: lens.style(n, ctx),
-        badge: lens.badge ? lens.badge(n) : null,
+        visual: dimmed ? NODE_FILTER_DIM_STYLE : lens.style(n, ctx),
+        badge: dimmed ? null : (lens.badge ? lens.badge(n) : null),
       },
     };
   });
@@ -62,6 +89,8 @@ const asTargetHandle = (h) => (h ? h.replace(/-src$/, "-tgt") : null);
 // 선의 색·굵기·형태는 활성 관계 렌즈가 정한다. 기본 렌즈("등급")에서
 // 정의적=굵은 실선 / 구조적=실선 / 경험적=파선 / 내러티브적=점선으로 갈린다.
 function toFlowEdges(graph, selectedEdgeId, lens) {
+  // "무선택" 렌즈는 관계선 자체를 그리지 않는다 — 데이터는 그대로, 화면만 비운다.
+  if (lens.hidden) return [];
   // "계층 교차" 렌즈가 양 끝 노드의 계층을 봐야 하므로 함께 넘긴다.
   const ctx = { levelRank: Object.fromEntries(graph.nodes.map((n) => [n.id, levelRankOf(n)])) };
   return graph.relations.map((r) => {
@@ -82,6 +111,10 @@ function toFlowEdges(graph, selectedEdgeId, lens) {
 
 // 인스펙터 입력칸. attributes.js의 속성 정의 하나를 받아 종류에 맞는 편집기를 그린다.
 // 속성을 표에 한 줄 추가하면 이 함수가 입력칸을 자동으로 만들어준다.
+//
+// 설명문은 화면에 넣지 않는다 — 이 툴은 혼자 쓰므로 매번 읽을 일이 없는 문장이
+// 입력칸 사이를 늘려 훑는 속도만 떨어뜨린다. 각 속성이 무슨 뜻이고 어떤 값을
+// 골라야 하는지는 Docs/glossary.md가 정본이다("인스펙터" 절에 화면과 1:1 대조표).
 function AttrField({ attr, value, onChange }) {
   if (attr.kind === "ordinal") {
     const v = value ?? attr.default;
@@ -96,7 +129,6 @@ function AttrField({ attr, value, onChange }) {
           value={v}
           onChange={(e) => onChange(parseFloat(e.target.value))}
         />
-        <p className="field__note">{attr.note}</p>
       </div>
     );
   }
@@ -113,7 +145,6 @@ function AttrField({ attr, value, onChange }) {
             <option key={o.value} value={o.value}>{o.label}</option>
           ))}
         </select>
-        <p className="field__note">{attr.note}</p>
       </div>
     );
   }
@@ -127,7 +158,6 @@ function AttrField({ attr, value, onChange }) {
           placeholder="예) 실질금리가 오를 때만 / 연착륙 국면에서만"
           onChange={(e) => onChange(e.target.value)}
         />
-        <p className="field__note">{attr.note}</p>
       </div>
     );
   }
@@ -145,9 +175,21 @@ export default function App() {
   // 활성 렌즈(Layer). 노드 렌즈 하나 + 관계 렌즈 하나만 켜진다.
   // 렌즈는 화면을 보는 방식일 뿐 데이터가 아니므로 graph.json에 저장하지 않는다.
   const [nodeLensId, setNodeLensId] = useState(NODE_LENSES[0].id);
-  const [relLensId, setRelLensId] = useState(REL_LENSES[0].id);
+  // REL_LENSES[0]은 "무선택"(선을 끔)이라 기본값으로 삼지 않는다 — 기본은 "등급".
+  const [relLensId, setRelLensId] = useState("grade");
   const nodeLens = NODE_LENSES.find((l) => l.id === nodeLensId) ?? NODE_LENSES[0];
   const relLens = REL_LENSES.find((l) => l.id === relLensId) ?? REL_LENSES[0];
+
+  // 2차 필터 — 노드 렌즈의 근거 속성값 하나를 골라, 그 값의 노드만 색으로 남기고 나머지는 회색으로 가라앉힌다.
+  // 렌즈마다 값 종류가 다르므로 렌즈를 바꾸면 함께 비운다(다른 렌즈의 값이 남아있으면 뜻이 안 맞는다).
+  const [nodeFilterValue, setNodeFilterValue] = useState(null);
+  const changeNodeLens = (id) => { setNodeLensId(id); setNodeFilterValue(null); };
+  const nodeFilterOptions = nodeLens.filter ? nodeLens.filter.optionsOf(graph) : null;
+
+  const [inspectorMode, setInspectorMode] = useState(loadInspectorMode);
+  useEffect(() => {
+    try { localStorage.setItem(INSPECTOR_MODE_KEY, inspectorMode); } catch { /* 저장 못 해도 동작엔 지장 없음 */ }
+  }, [inspectorMode]);
 
   // 이번 graph 변경이 "사용자 편집"인지 "파일에서 온 갱신"인지 구분하는 플래그.
   // 파일에서 온 갱신(HMR/초기)은 다시 저장하지 않는다(내 편집 덮어쓰기 방지).
@@ -165,14 +207,20 @@ export default function App() {
   };
 
   // 정본 → 뷰
-  const flowNodes = useMemo(() => toFlowNodes(graph, nodeLens), [graph, nodeLens]);
+  const flowNodes = useMemo(
+    () => toFlowNodes(graph, nodeLens, nodeFilterValue),
+    [graph, nodeLens, nodeFilterValue],
+  );
   const flowEdges = useMemo(
     () => toFlowEdges(graph, selectedEdgeId, relLens),
     [graph, selectedEdgeId, relLens],
   );
   const [nodes, setNodes, onNodesChange] = useNodesState(flowNodes);
   const [edges, setEdges, onEdgesChange] = useEdgesState(flowEdges);
-  useEffect(() => { setNodes(toFlowNodes(graph, nodeLens)); }, [graph, nodeLens, setNodes]);
+  useEffect(
+    () => { setNodes(toFlowNodes(graph, nodeLens, nodeFilterValue)); },
+    [graph, nodeLens, nodeFilterValue, setNodes],
+  );
   useEffect(() => {
     setEdges(toFlowEdges(graph, selectedEdgeId, relLens));
   }, [graph, selectedEdgeId, relLens, setEdges]);
@@ -491,9 +539,20 @@ export default function App() {
 
   const nodeLabel = (id) => graph.nodes.find((n) => n.id === id)?.label ?? "(삭제됨)";
 
+  // 자동 숨김일 때는 고를 것이 있을 때만 뜬다. 고정일 때는 아무것도 고르지 않아도 떠 있어야
+  // "노드를 클릭하세요" 안내가 보인다.
+  const inspectorDocked = inspectorMode === "always";
+  const inspectorOpen =
+    inspectorDocked || (inspectorMode === "auto" && Boolean(selected || selectedEdge));
+
   return (
-    <div className="layout">
-      <div className={`canvas ${selectMode ? "is-select-mode" : ""}`}>
+    <div className={`layout ${inspectorDocked ? "" : "layout--full"}`}>
+      <div
+        className={
+          `canvas ${selectMode ? "is-select-mode" : ""}` +
+          (!inspectorDocked && inspectorOpen ? " is-panel-open" : "")
+        }
+      >
         <ReactFlow
           nodes={nodes}
           edges={edges}
@@ -528,18 +587,18 @@ export default function App() {
         </ReactFlow>
 
         <div className="toolbar">
-          <button className="btn btn--primary" onClick={addNode}>+ 파라미터 추가</button>
-          <button className="btn" disabled={!canUndo} onClick={undo} title="실행취소 (Ctrl+Z)">
-            ↶ 실행취소
+          <button className="btn btn--primary" onClick={addNode}>+파라미터추가</button>
+          <button className="btn" disabled={!canUndo} onClick={undo} title="실행취소(Ctrl+Z)">
+            ↶실행취소
           </button>
-          <button className="btn" disabled={!canRedo} onClick={redo} title="다시실행 (Ctrl+Shift+Z)">
-            ↷ 다시실행
+          <button className="btn" disabled={!canRedo} onClick={redo} title="다시실행(Ctrl+Shift+Z)">
+            ↷다시실행
           </button>
           <button
             className={`btn ${selectMode ? "btn--active" : ""}`}
             onClick={() => { setSelectMode((v) => !v); setMultiSelectedIds([]); }}
           >
-            {selectMode ? "선택 모드 끄기" : "선택 모드"}
+            {selectMode ? "선택모드끄기" : "선택모드"}
           </button>
           {selectMode && (
             <>
@@ -548,20 +607,20 @@ export default function App() {
                 disabled={multiSelectedIds.length < 2}
                 onClick={() => alignSelected("horizontal")}
               >
-                가로 정렬
+                가로정렬
               </button>
               <button
                 className="btn"
                 disabled={multiSelectedIds.length < 2}
                 onClick={() => alignSelected("vertical")}
               >
-                세로 정렬
+                세로정렬
               </button>
               <span className="canvas-badge__count">{multiSelectedIds.length}개 선택됨</span>
             </>
           )}
           <span className={`save-state ${saved ? "is-saved" : "is-saving"}`}>
-            {saved ? "graph.json 저장됨" : "저장 중…"}
+            {saved ? "저장됨" : "저장중…"}
           </span>
 
           {/* 렌즈(Layer) 전환. 같은 지도를 다른 관점으로 볼 뿐, 아무것도 지우지 않는다.
@@ -569,17 +628,34 @@ export default function App() {
               툴바와 같은 줄에 둔다 — 캔버스(노드 표시 공간)를 세로로 잠식하지 않기 위해. */}
           <div className="lensbar">
             <label className="lensbar__row">
-              <span className="lensbar__label">노드 렌즈</span>
+              <span className="lensbar__label">노드렌즈</span>
               <select
                 className="field__input lensbar__select"
                 value={nodeLensId}
-                onChange={(e) => setNodeLensId(e.target.value)}
+                onChange={(e) => changeNodeLens(e.target.value)}
               >
                 {NODE_LENSES.map((l) => <option key={l.id} value={l.id}>{l.label}</option>)}
               </select>
             </label>
+            {/* 2차 필터 — 이 렌즈의 근거 속성값 중 하나를 고르면 그 값의 노드만 색으로 남고
+                나머지는 회색이 된다. 값 종류가 없는 렌즈(중요도 등 순서형)에는 뜨지 않는다. */}
+            {nodeFilterOptions && (
+              <label className="lensbar__row">
+                <span className="lensbar__label">2차필터</span>
+                <select
+                  className="field__input lensbar__select"
+                  value={nodeFilterValue ?? ""}
+                  onChange={(e) => setNodeFilterValue(e.target.value || null)}
+                >
+                  <option value="">전체</option>
+                  {nodeFilterOptions.map((o) => (
+                    <option key={o.value} value={o.value}>{o.label}</option>
+                  ))}
+                </select>
+              </label>
+            )}
             <label className="lensbar__row">
-              <span className="lensbar__label">관계 렌즈</span>
+              <span className="lensbar__label">관계렌즈</span>
               <select
                 className="field__input lensbar__select"
                 value={relLensId}
@@ -608,6 +684,21 @@ export default function App() {
               </div>
             )}
           </div>
+
+          {/* 인스펙터 표시 방식. 렌즈와 달리 "무엇을 보느냐"가 아니라 "패널이 자리를 차지하느냐"의
+              문제라 렌즈 바와 나눠 둔다. */}
+          <div className="viewbar">
+            <label className="lensbar__row">
+              <span className="lensbar__label">인스펙터</span>
+              <select
+                className="field__input lensbar__select"
+                value={inspectorMode}
+                onChange={(e) => setInspectorMode(e.target.value)}
+              >
+                {INSPECTOR_MODES.map((m) => <option key={m.id} value={m.id}>{m.label}</option>)}
+              </select>
+            </label>
+          </div>
         </div>
 
         <div className="canvas-badge">
@@ -617,29 +708,40 @@ export default function App() {
         </div>
       </div>
 
-      <aside className="inspector">
-        <h1 className="inspector__title">
-          {selectedEdge ? "관계 인스펙터" : "파라미터 인스펙터"}
-        </h1>
+      {/* 고정(always)일 때만 그리드의 한 열을 차지한다. 자동 숨김일 때는 캔버스 위에 떠서
+          캔버스 폭을 건드리지 않는다 — 선택할 때마다 지도가 좌우로 밀리면 위치 감각을 잃는다. */}
+      <aside
+        className={
+          `inspector ${inspectorDocked ? "inspector--docked" : "inspector--float"}` +
+          (inspectorOpen ? "" : " inspector--hidden")
+        }
+      >
+        <div className="inspector__titlerow">
+          <h1 className="inspector__title">
+            {selectedEdge ? "관계인스펙터" : "파라미터인스펙터"}
+          </h1>
+          {!inspectorDocked && (
+            <button
+              className="btn btn--mini"
+              title="닫기(선택해제)"
+              onClick={() => { setSelectedId(null); setSelectedEdgeId(null); }}
+            >
+              ×
+            </button>
+          )}
+        </div>
         {!selected && !selectedEdge && (
-          <p className="inspector__hint">
-            노드를 클릭하면 편집할 수 있어요. 왼쪽 위 <b>+ 파라미터 추가</b>로 새로 만듭니다.
-            관계선을 클릭하면 이 패널에서 삭제할 수 있어요.
-            모든 편집은 <code>src/graph.json</code>에 자동 저장됩니다.
-          </p>
+          <p className="inspector__hint">선택없음</p>
         )}
         {selectedEdge && (
           <div className="inspector__body">
             <div className="field">
-              <span className="field__label">관계 (인과)</span>
+              <span className="field__label">관계(인과)</span>
               <div className="field__value">
                 {nodeLabel(selectedEdge.source)}
                 <span className="rel-arrow"> → </span>
                 {nodeLabel(selectedEdge.target)}
               </div>
-              <p className="field__note">
-                왼쪽 파라미터가 오른쪽 파라미터에 영향을 줍니다. 방향을 바꾸려면 캔버스에서 선 끝점을 다른 노드로 끌어 놓으세요.
-              </p>
             </div>
 
             {/* 관계는 "법칙"이 아니라 "검증 대상 가설"로 다룬다 — 등급·조건·시차·입장을 달아 반증 가능하게 만든다. */}
@@ -654,16 +756,13 @@ export default function App() {
 
             <div className="field">
               <div className="field__labelrow">
-                <span className="field__label">깨진 사례</span>
+                <span className="field__label">깨진사례</span>
                 <button className="btn btn--mini" onClick={() => addBreak(selectedEdge.id)}>
-                  + 오늘 날짜로 추가
+                  +오늘날짜로추가
                 </button>
               </div>
               {(selectedEdge.brokenLog ?? []).length === 0 ? (
-                <p className="field__note">
-                  아직 없습니다. 이 화살표가 실제로 어긋났을 때 기록해두면 확신도를 조정할 근거가 남습니다.
-                  적어두지 않으면 내 판단이 틀렸다는 것조차 알 수 없습니다.
-                </p>
+                <div className="field__value field__value--empty">없음</div>
               ) : (
                 <div className="breaklog">
                   {(selectedEdge.brokenLog ?? []).map((b) => (
@@ -677,7 +776,7 @@ export default function App() {
                       />
                       <button
                         className="btn btn--mini"
-                        title="이 사례 삭제"
+                        title="사례삭제"
                         onClick={() => removeBreak(selectedEdge.id, b.id)}
                       >
                         ×
@@ -689,7 +788,7 @@ export default function App() {
             </div>
 
             <button className="btn btn--danger" onClick={() => deleteRelation(selectedEdge.id)}>
-              이 관계 삭제
+              관계삭제
             </button>
           </div>
         )}
@@ -705,7 +804,7 @@ export default function App() {
             </div>
 
             <div className="field">
-              <span className="field__label">분류 (여러 개 가능)</span>
+              <span className="field__label">분류(여러개가능)</span>
               <div className="tag-picker">
                 {graph.categories.map((c) => {
                   const on = (selected.categoryIds ?? []).includes(c.id);
@@ -744,19 +843,16 @@ export default function App() {
               />
             ))}
 
+            {/* 중요도 × (1 − 선반영도). 저장하지 않는 파생 값이라 배경으로만 구분한다. */}
             <div className="field field--derived">
               <div className="field__labelrow">
-                <span className="field__label">주목도 (파생)</span>
+                <span className="field__label">주목도(파생)</span>
                 <span className="field__num">{attentionOf(selected).toFixed(2)}</span>
               </div>
-              <p className="field__note">
-                중요도 × (1 − 선반영도). <b>저장하지 않는 파생 값</b>입니다 — 두 입력을 겹쳐 보는 뷰일 뿐,
-                어떤 판단도 대체하지 않습니다. 영향력이 커도 이미 선반영되었다면 지금 볼 가치는 낮습니다.
-              </p>
             </div>
 
             <button className="btn btn--danger" onClick={() => deleteNode(selected.id)}>
-              이 파라미터 삭제
+              파라미터삭제
             </button>
           </div>
         )}

@@ -3,6 +3,14 @@
 // Docs/glossary.md의 "속성" · "관계 속성" · "Layer" 절과 1:1로 대응한다.
 // 값이나 용어를 고칠 때는 반드시 양쪽을 함께 고친다.
 //
+// 이름 규칙: 여기의 label(속성명·선택항명·범례명)에는 띄어쓰기를 넣지 않는다 —
+//   "대상 계층"이 아니라 "대상계층". 화면에 나오는 이름은 한 덩어리로 붙여 쓴다.
+//
+// 설명문(note)은 두지 않는다 (2026-07-26). 인스펙터가 화면에 뿌리던 한 줄 설명을 없앴고,
+//   읽는 곳이 사라진 필드를 남겨두면 glossary와 갈라져 어느 쪽이 진짜인지 알 수 없게 된다
+//   (죽은 parentId 필드를 지운 것과 같은 이유). 각 속성의 뜻·선택 기준·기본값 근거는
+//   Docs/glossary.md가 정본이며, 화면과의 1:1 대조표는 그 문서의 "인스펙터" 절에 있다.
+//
 // 설계 원칙 (glossary "Layer" 절):
 //   · 레이어는 속성 주도다 — 아래 표에 속성을 한 줄 추가하면 인스펙터 입력칸과 렌즈가 함께 생긴다.
 //     특정 뷰를 하드코딩하지 않는 이유: 속성 체계가 아직 확정 도중이라, 속성을 늘릴 때
@@ -50,18 +58,16 @@ export const NODE_ATTRS = [
     label: "중요도",
     kind: "ordinal",
     default: 0.5,
-    note: "주가를 얼마나 크게 움직일 수 있는가(영향력의 크기). 선반영 여부는 여기에 넣지 않는다.",
   },
   {
     field: "pricedIn",
     label: "선반영도",
     kind: "ordinal",
     default: 0.5,
-    note: "이 정보가 이미 주가에 반영된 정도. 0 = 시장이 전혀 계산하지 않았다, 1 = 더 나올 것이 없다.",
   },
   {
     field: "level",
-    label: "대상 계층",
+    label: "대상계층",
     kind: "categorical",
     default: "stock",
     options: [
@@ -69,7 +75,6 @@ export const NODE_ATTRS = [
       { value: "sector", label: "섹터", color: C.green, rank: 1 },
       { value: "stock", label: "종목", color: C.gold, rank: 2 },
     ],
-    note: "무엇에 대한 파라미터인가. 시장은 값이 하나, 종목은 종목마다 다르다. 적용범위(언제)와는 별개 축이다.",
   },
   {
     field: "scope",
@@ -81,7 +86,6 @@ export const NODE_ATTRS = [
       { value: "conditional", label: "조건부", color: C.gold },
       { value: "event", label: "이벤트성", color: C.violet },
     ],
-    note: "언제 작동하는가. 이벤트성은 적용될 때는 결정적이지만 평소엔 무관하다 — 중요도를 낮춰 표현하지 않는다.",
   },
   {
     field: "observability",
@@ -93,7 +97,6 @@ export const NODE_ATTRS = [
       { value: "derived", label: "가공필요", color: C.gold },
       { value: "estimated", label: "추정", color: C.red },
     ],
-    note: "값을 실제로 구할 수 있는가. 중요해도 못 구하면 쓸 수 없다는 것은 별개 정보다.",
   },
   {
     field: "status",
@@ -106,7 +109,6 @@ export const NODE_ATTRS = [
       { value: "done", label: "확정", color: C.green },
       { value: "hold", label: "보류", color: C.faint },
     ],
-    note: "던져만 놓은 노드와 실제로 판단한 노드를 구별한다. \"미검토만 밝게\" 렌즈가 곧 작업 큐다.",
   },
 ];
 
@@ -123,7 +125,6 @@ export const REL_ATTRS = [
       { value: "empirical", label: "경험적", color: C.orange, width: 1.5, dash: "6 4" },
       { value: "narrative", label: "내러티브적", color: C.violet, width: 1.5, dash: "2 4" },
     ],
-    note: "인과가 얼마나 견고한가. 정의적(회계 항등식)은 안 깨지고, 경험적·내러티브적은 언제든 깨진다.",
   },
   {
     field: "stance",
@@ -135,7 +136,6 @@ export const REL_ATTRS = [
       { value: "mine", label: "나의가설", color: C.red },
       { value: "both", label: "양쪽일치", color: C.green },
     ],
-    note: "누구의 생각인가. 통념과 내 시각이 어긋나는 지점이 초과수익의 근거다.",
   },
   {
     field: "lag",
@@ -149,28 +149,24 @@ export const REL_ATTRS = [
       { value: "years", label: "수년", color: C.faint },
       { value: "unknown", label: "미정", color: C.pale },
     ],
-    note: "원인 발생부터 가격 반영까지의 시간. 시차가 긴데 선반영도가 낮으면 아직 시장이 값을 매기지 않은 경로다.",
   },
   {
     field: "confidence",
     label: "확신도",
     kind: "ordinal",
     default: 0.5,
-    note: "이 관계를 내가 얼마나 믿는가. 등급이 객관적 견고함이라면 확신도는 나의 주관적 확신이다.",
   },
   {
     field: "condition",
-    label: "조건 · 국면",
+    label: "조건·국면",
     kind: "text",
     default: "",
-    note: "어떤 조건에서 작동하는가. 예) 실질금리가 오를 때만 / 연착륙 국면에서만. 조건을 적으면 반증 가능한 명제가 된다.",
   },
   {
     field: "brokenLog",
-    label: "깨진 사례",
+    label: "깨진사례",
     kind: "log",
     default: [],
-    note: "이 화살표가 실제로 어긋난 날짜와 이유. 이게 쌓이면서 지도가 교과서에서 나의 경험으로 바뀐다.",
   },
 ];
 
@@ -194,8 +190,16 @@ function categoricalNodeLens(field) {
     },
     badge: (n) => optionOf(attr, n[field]).label,
     legend: attr.options.map((o) => ({ label: o.label, color: o.color })),
+    // 2차 필터 — 이 속성값 하나를 고르면 그 값의 노드만 색으로 남고 나머지는 회색이 된다.
+    filter: {
+      optionsOf: () => attr.options.map((o) => ({ value: o.value, label: o.label, color: o.color })),
+      matches: (n, value) => n[field] === value,
+    },
   };
 }
+
+// 2차 필터에서 걸러진(선택 안 된) 노드에 쓰는 공통 회색. 렌즈가 뭐든 동일하게 눈에 띄지 않아야 한다.
+export const NODE_FILTER_DIM_STYLE = { borderColor: C.pale, borderWidth: 1, textColor: "var(--ink-faint)" };
 
 // 주목도 = 중요도 × (1 − 선반영도).
 // glossary "주목도" 절: 저장하지 않고 사람이 입력하지도 않는 파생 표시다. graph.json에 필드가 없다.
@@ -213,6 +217,15 @@ export function levelRankOf(n) {
 // ── 노드 렌즈 ────────────────────────────────────────────────
 // style(node) → { borderColor, borderWidth, textColor }
 export const NODE_LENSES = [
+  {
+    id: "none",
+    label: "무선택",
+    // var(--line)은 배경(#fff)과 대비가 거의 없어 박스 테두리가 안 보인다 — 강조는 없애되
+    // 외곽선 자체는 눈에 띄도록 var(--ink-faint)를 쓴다.
+    style: () => ({ borderColor: "var(--ink-faint)", borderWidth: 1, textColor: "var(--ink)" }),
+    badge: () => null,
+    showTags: false,
+  },
   {
     id: "importance",
     label: "중요도",
@@ -242,7 +255,7 @@ export const NODE_LENSES = [
   },
   {
     id: "attention",
-    label: "주목도 (파생)",
+    label: "주목도(파생)",
     // 중요도 × (1 − 선반영도). 저장하지 않는 파생 표시일 뿐이며, 어떤 판단도 대체하지 않는다.
     style: (n) => {
       const t = attentionOf(n);
@@ -269,12 +282,26 @@ export const NODE_LENSES = [
     },
     // 분류는 노드 아래 태그 칩으로 이미 읽히므로 배지를 따로 붙이지 않는다.
     badge: () => null,
+    // 2차 필터 — 분류 하나를 고르면 그 분류에 속한 노드만 색으로 남고 나머지는 회색이 된다.
+    // 분류는 다대다 태그라 옵션 목록이 고정된 attr.options가 아니라 graph.categories에서 나온다.
+    filter: {
+      optionsOf: (graph) => graph.categories.map((c) => ({ value: c.id, label: c.label, color: c.color })),
+      matches: (n, value) => (n.categoryIds ?? []).includes(value),
+    },
   },
 ];
 
 // ── 관계 렌즈 ────────────────────────────────────────────────
 // style(relation) → { stroke, strokeWidth, dash }
 export const REL_LENSES = [
+  {
+    id: "none",
+    label: "무선택",
+    // 관계선 자체를 그리지 않는다 — 노드와 배치만 남기고 지도를 비운 채로 본다.
+    // style은 hidden 렌즈에서 쓰이지 않지만, 다른 렌즈와 형태를 맞추려고 남겨둔다.
+    hidden: true,
+    style: () => ({ stroke: "transparent", strokeWidth: 0, dash: null }),
+  },
   {
     id: "grade",
     label: "등급",
@@ -316,7 +343,7 @@ export const REL_LENSES = [
     // 극성의 "조건부" 문제는 계층을 넘는 화살표에서만 발생하므로, 조건이 비어 있는
     // 하향 교차 화살표를 경고색으로 띄워 "여기에 조건을 달아라"를 눈에 보이게 한다.
     id: "levelCross",
-    label: "계층 교차",
+    label: "계층교차",
     style: (r, ctx) => {
       const a = ctx?.levelRank?.[r.source];
       const b = ctx?.levelRank?.[r.target];
@@ -329,9 +356,9 @@ export const REL_LENSES = [
         : { stroke: C.red, strokeWidth: 2.5, dash: null };
     },
     legend: [
-      { label: "동일 계층", color: C.pale },
-      { label: "교차 · 조건 있음", color: C.blue },
-      { label: "교차 · 조건 없음", color: C.red },
+      { label: "동일계층", color: C.pale },
+      { label: "교차·조건있음", color: C.blue },
+      { label: "교차·조건없음", color: C.red },
       { label: "역방향", color: C.violet },
     ],
   },

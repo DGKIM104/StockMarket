@@ -2,49 +2,49 @@
   "categories": [
     {
       "id": "cat_macro",
-      "label": "매크로 및 시장 환경",
+      "label": "시장환경",
       "color": "#3a6ea5"
     },
     {
       "id": "cat_fundamental",
-      "label": "기본적 분석 (재무)",
+      "label": "재무",
       "color": "#2f8c6b"
     },
     {
       "id": "cat_valuation",
-      "label": "밸류에이션",
+      "label": "벨류",
       "color": "#7a5cc4"
     },
     {
       "id": "cat_technical",
-      "label": "기술적 분석 (차트)",
+      "label": "차트",
       "color": "#c79a1a"
     },
     {
       "id": "cat_flow",
-      "label": "수급 및 유동성",
+      "label": "수급",
       "color": "#c77d1a"
     },
     {
       "id": "cat_industry",
-      "label": "산업 및 경쟁 환경",
+      "label": "산업환경",
       "color": "#2f7d8c"
     },
     {
       "id": "cat_event",
-      "label": "이벤트 및 지배구조",
+      "label": "이벤트",
       "color": "#b04a6a"
     },
     {
       "id": "cat_sentiment",
-      "label": "심리 및 센티먼트",
+      "label": "심리",
       "color": "#8896ab"
     }
   ],
   "nodes": [
     {
       "id": "key_exchange",
-      "label": "원달러 환율 변동성",
+      "label": "원달러환율변동성",
       "desc": "수출 중심 대형주 및 가치주 환차익에 직접 관여합니다.",
       "categoryIds": [
         "cat_fundamental",
@@ -63,7 +63,7 @@
     },
     {
       "id": "key_cashflow",
-      "label": "현금성자산 보유",
+      "label": "현금성자산보유",
       "desc": "고금리 장기화 시 버틸 수 있는 체력을 대변합니다.",
       "categoryIds": [
         "cat_fundamental"
@@ -81,7 +81,7 @@
     },
     {
       "id": "key_revenue",
-      "label": "매출 성장성",
+      "label": "매출성장성",
       "desc": "시장의 점유율 확장을 확인하는 척도입니다.",
       "categoryIds": [
         "cat_fundamental"
@@ -99,7 +99,7 @@
     },
     {
       "id": "key_rsi",
-      "label": "RSI 상대강도 지수",
+      "label": "RSI상대강도지수",
       "desc": "과매도 및 과매수 신호를 잡아내어 역발상 타점을 정합니다.",
       "categoryIds": [
         "cat_technical"
@@ -117,7 +117,7 @@
     },
     {
       "id": "key_volume",
-      "label": "대량 거래량 폭발",
+      "label": "대량거래량폭발",
       "desc": "세력이나 거대 자본이 유입된 중요한 타이밍을 감지합니다.",
       "categoryIds": [
         "cat_technical"
@@ -135,7 +135,7 @@
     },
     {
       "id": "key_fed_rate",
-      "label": "미국 기준금리",
+      "label": "미국기준금리",
       "desc": "모든 자산 할인율의 출발점. 연준 점도표와 함께 본다.",
       "categoryIds": [
         "cat_macro"
@@ -153,7 +153,7 @@
     },
     {
       "id": "key_ust10y",
-      "label": "미국 10년물 국채금리",
+      "label": "미국10년물국채금리",
       "desc": "실제 밸류에이션에 꽂히는 장기 할인율.",
       "categoryIds": [
         "cat_macro",
@@ -172,7 +172,7 @@
     },
     {
       "id": "key_cpi",
-      "label": "CPI · PCE 인플레이션",
+      "label": "CPI·PCE인플레이션",
       "desc": "금리 경로를 결정하는 선행 변수.",
       "categoryIds": [
         "cat_macro"
@@ -190,7 +190,7 @@
     },
     {
       "id": "key_kr_rate",
-      "label": "한국 기준금리",
+      "label": "한국기준금리",
       "desc": "원화 자산의 할인율. 미국 금리에 종속적이지만 시차와 폭이 다르다.",
       "categoryIds": [
         "cat_macro"
@@ -208,7 +208,7 @@
     },
     {
       "id": "key_us_equity",
-      "label": "미국 증시 동조성 (S&P · 나스닥)",
+      "label": "미국증시동조성(S&P·나스닥)",
       "desc": "한국시장 일간 변동의 최대 설명변수.",
       "categoryIds": [
         "cat_macro"
@@ -226,7 +226,7 @@
     },
     {
       "id": "key_dxy",
-      "label": "달러 인덱스 (DXY)",
+      "label": "달러인덱스(DXY)",
       "desc": "신흥국·한국 자금 유출입의 상위 변수.",
       "categoryIds": [
         "cat_macro"
@@ -244,7 +244,7 @@
     },
     {
       "id": "key_real_rate",
-      "label": "실질금리 · 기대인플레이션(BEI)",
+      "label": "실질금리·기대인플레이션(BEI)",
       "desc": "성장주 대 가치주 스타일 전환 신호.",
       "categoryIds": [
         "cat_macro"
@@ -262,7 +262,7 @@
     },
     {
       "id": "key_liquidity",
-      "label": "시장 유동성 (M2 · 연준 대차대조표)",
+      "label": "시장유동성(M2·연준대차대조표)",
       "desc": "유동성 총량이 멀티플의 바닥을 만든다.",
       "categoryIds": [
         "cat_macro"
@@ -280,7 +280,7 @@
     },
     {
       "id": "key_yield_spread",
-      "label": "장단기 금리차 (10Y − 2Y)",
+      "label": "장단기금리차(10Y−2Y)",
       "desc": "경기침체 선행지표.",
       "categoryIds": [
         "cat_macro"
@@ -298,7 +298,7 @@
     },
     {
       "id": "key_credit_spread",
-      "label": "신용 스프레드 (하이일드)",
+      "label": "신용스프레드(하이일드)",
       "desc": "위험선호 붕괴를 가장 빨리 알린다.",
       "categoryIds": [
         "cat_macro",
@@ -317,7 +317,7 @@
     },
     {
       "id": "key_employment",
-      "label": "미국 고용지표",
+      "label": "미국고용지표",
       "desc": "연준 함수의 나머지 절반.",
       "categoryIds": [
         "cat_macro"
@@ -335,7 +335,7 @@
     },
     {
       "id": "key_china",
-      "label": "중국 경기",
+      "label": "중국경기",
       "desc": "한국 수출·소재·소비재에 직접 연동.",
       "categoryIds": [
         "cat_macro"
@@ -353,7 +353,7 @@
     },
     {
       "id": "key_pmi",
-      "label": "ISM · 글로벌 PMI",
+      "label": "ISM·글로벌PMI",
       "desc": "경기 확장·수축 국면 판정.",
       "categoryIds": [
         "cat_macro"
@@ -371,7 +371,7 @@
     },
     {
       "id": "key_oil",
-      "label": "유가 (WTI)",
+      "label": "유가(WTI)",
       "desc": "원가·인플레·수출국 수요에 동시 작용. 수요 견인인지 공급 충격인지 구별해야 한다.",
       "categoryIds": [
         "cat_macro",
@@ -390,7 +390,7 @@
     },
     {
       "id": "key_geopolitics",
-      "label": "지정학 리스크",
+      "label": "지정학리스크",
       "desc": "저빈도 고충격. 상시 배경값으로 둔다.",
       "categoryIds": [
         "cat_macro"
@@ -408,7 +408,7 @@
     },
     {
       "id": "key_op_growth",
-      "label": "영업이익 증가율",
+      "label": "영업이익증가율",
       "desc": "주가 상승과 가장 상관 높은 단일 재무지표.",
       "categoryIds": [
         "cat_fundamental"
@@ -426,7 +426,7 @@
     },
     {
       "id": "key_opm",
-      "label": "영업이익률 (OPM)",
+      "label": "영업이익률(OPM)",
       "desc": "성장의 질을 가르는 핵심. 매출 성장성과 반드시 짝으로 본다.",
       "categoryIds": [
         "cat_fundamental"
@@ -463,7 +463,7 @@
     },
     {
       "id": "key_fcf",
-      "label": "잉여현금흐름 (FCF)",
+      "label": "잉여현금흐름(FCF)",
       "desc": "회계이익이 아닌 실제 현금 창출력. 영업이익률과 갈릴 때가 정보다.",
       "categoryIds": [
         "cat_fundamental"
@@ -481,7 +481,7 @@
     },
     {
       "id": "key_revision",
-      "label": "실적 추정치 변화 (리비전)",
+      "label": "실적추정치변화(리비전)",
       "desc": "절대 수준보다 방향이 주가를 끈다.",
       "categoryIds": [
         "cat_fundamental",
@@ -500,7 +500,7 @@
     },
     {
       "id": "key_earnings_surprise",
-      "label": "어닝 서프라이즈",
+      "label": "어닝서프라이즈",
       "desc": "컨센서스 대비 괴리가 주가 갭을 만든다. 시장은 실적이 아니라 기대와의 편차에 반응한다.",
       "categoryIds": [
         "cat_fundamental",
@@ -537,7 +537,7 @@
     },
     {
       "id": "key_debt",
-      "label": "부채비율 · 순차입금",
+      "label": "부채비율·순차입금",
       "desc": "유보율·현금 보유성의 반대편 짝.",
       "categoryIds": [
         "cat_fundamental"
@@ -573,7 +573,7 @@
     },
     {
       "id": "key_earnings_quality",
-      "label": "이익의 질 (OCF − 순이익 괴리)",
+      "label": "이익의질(OCF−순이익괴리)",
       "desc": "분식·일회성 이익 필터.",
       "categoryIds": [
         "cat_fundamental"
@@ -591,7 +591,7 @@
     },
     {
       "id": "key_turnover",
-      "label": "재고 · 매출채권 회전율",
+      "label": "재고·매출채권회전율",
       "desc": "매출 증가가 진짜인지 검증한다.",
       "categoryIds": [
         "cat_fundamental"
@@ -609,7 +609,7 @@
     },
     {
       "id": "key_capex",
-      "label": "CAPEX 사이클",
+      "label": "CAPEX사이클",
       "desc": "지금의 투자가 2년 뒤 공급과잉이 되는지.",
       "categoryIds": [
         "cat_fundamental",
@@ -628,7 +628,7 @@
     },
     {
       "id": "key_price_cost",
-      "label": "판가 − 원가 스프레드",
+      "label": "판가−원가스프레드",
       "desc": "마진 방향의 직접 원인.",
       "categoryIds": [
         "cat_fundamental"
@@ -646,7 +646,7 @@
     },
     {
       "id": "key_fwd_per",
-      "label": "12개월 선행 PER",
+      "label": "12개월선행PER",
       "desc": "시장이 실제로 보는 배수. 후행 PER보다 우선한다.",
       "categoryIds": [
         "cat_valuation"
@@ -664,7 +664,7 @@
     },
     {
       "id": "key_per_band",
-      "label": "PER 밴드 내 위치",
+      "label": "PER밴드내위치",
       "desc": "절대값보다 자기 역사 대비 위치가 유용하다.",
       "categoryIds": [
         "cat_valuation"
@@ -682,7 +682,7 @@
     },
     {
       "id": "key_peer_valuation",
-      "label": "동종업계 상대 밸류에이션",
+      "label": "동종업계상대밸류에이션",
       "desc": "할인·프리미엄에 근거가 있는지.",
       "categoryIds": [
         "cat_valuation",
@@ -701,7 +701,7 @@
     },
     {
       "id": "key_kospi_per",
-      "label": "코스피 PER (시장 전체)",
+      "label": "코스피PER(시장전체)",
       "desc": "종목 PER과의 괴리가 곧 이 종목의 프리미엄·디스카운트 판단이다. 그래서 별개 노드로 둔다.",
       "categoryIds": [
         "cat_valuation",
@@ -738,7 +738,7 @@
     },
     {
       "id": "key_ev_ebitda",
-      "label": "EV / EBITDA",
+      "label": "EV/EBITDA",
       "desc": "부채구조가 다른 기업 간 비교.",
       "categoryIds": [
         "cat_valuation"
@@ -775,7 +775,7 @@
     },
     {
       "id": "key_marketcap",
-      "label": "시가총액 규모",
+      "label": "시가총액규모",
       "desc": "유동성·변동성·수급 성격을 규정한다.",
       "categoryIds": [
         "cat_valuation",
@@ -830,7 +830,7 @@
     },
     {
       "id": "key_momentum_12m",
-      "label": "가격 모멘텀 (12개월 수익률)",
+      "label": "가격모멘텀(12개월수익률)",
       "desc": "학술적으로 가장 견고한 이례현상.",
       "categoryIds": [
         "cat_technical"
@@ -848,7 +848,7 @@
     },
     {
       "id": "key_ma_trend",
-      "label": "이동평균선 배열 (20/60/120)",
+      "label": "이동평균선배열(20/60/120)",
       "desc": "추세 국면 판정의 기본 골격.",
       "categoryIds": [
         "cat_technical"
@@ -866,7 +866,7 @@
     },
     {
       "id": "key_relative_strength",
-      "label": "시장 · 업종 대비 상대강도",
+      "label": "시장·업종대비상대강도",
       "desc": "지수가 아니라 초과수익의 원천.",
       "categoryIds": [
         "cat_technical"
@@ -903,7 +903,7 @@
     },
     {
       "id": "key_52w_high",
-      "label": "52주 신고가 근접도",
+      "label": "52주신고가근접도",
       "desc": "매물 부담 없는 구간 판별.",
       "categoryIds": [
         "cat_technical"
@@ -921,7 +921,7 @@
     },
     {
       "id": "key_atr",
-      "label": "ATR · 변동성",
+      "label": "ATR·변동성",
       "desc": "손절폭과 포지션 크기의 입력값.",
       "categoryIds": [
         "cat_technical"
@@ -939,7 +939,7 @@
     },
     {
       "id": "key_volume_profile",
-      "label": "매물대 · OBV",
+      "label": "매물대·OBV",
       "desc": "저항 구간과 누적 매집 확인.",
       "categoryIds": [
         "cat_technical"
@@ -993,7 +993,7 @@
     },
     {
       "id": "key_bollinger",
-      "label": "볼린저밴드 폭",
+      "label": "볼린저밴드폭",
       "desc": "변동성 수축 후 확장 대기.",
       "categoryIds": [
         "cat_technical"
@@ -1011,7 +1011,7 @@
     },
     {
       "id": "key_foreign_net_market",
-      "label": "외국인 순매수 (시장 전체)",
+      "label": "외국인순매수(시장전체)",
       "desc": "한국시장 방향성의 최대 단일 변수.",
       "categoryIds": [
         "cat_flow"
@@ -1029,7 +1029,7 @@
     },
     {
       "id": "key_foreign_net_stock",
-      "label": "외국인 순매수 (개별 종목)",
+      "label": "외국인순매수(개별종목)",
       "desc": "같은 지표의 종목 계층. 시장 전체와 갈릴 때가 정보다 — 그래서 별개 노드다.",
       "categoryIds": [
         "cat_flow"
@@ -1047,7 +1047,7 @@
     },
     {
       "id": "key_inst_net",
-      "label": "기관 순매수 (연기금 · 투신)",
+      "label": "기관순매수(연기금·투신)",
       "desc": "중기 추세의 실탄.",
       "categoryIds": [
         "cat_flow"
@@ -1065,7 +1065,7 @@
     },
     {
       "id": "key_short_interest",
-      "label": "공매도 잔고 비율",
+      "label": "공매도잔고비율",
       "desc": "하방 압력과 숏스퀴즈, 양방향으로 작동한다.",
       "categoryIds": [
         "cat_flow"
@@ -1083,7 +1083,7 @@
     },
     {
       "id": "key_margin_balance",
-      "label": "신용융자 잔고 · 미수금 (개별 종목)",
+      "label": "신용융자잔고·미수금(개별종목)",
       "desc": "종목 계층의 레버리지. 급등 종목에 잔고가 몰리면 하락 시 반대매매가 낙폭을 증폭시킨다. 시장 전체 잔고와 갈릴 때가 정보다 — 그래서 별개 노드다.",
       "categoryIds": [
         "cat_flow"
@@ -1101,7 +1101,7 @@
     },
     {
       "id": "key_float",
-      "label": "유통물량 · 락업 해제",
+      "label": "유통물량·락업해제",
       "desc": "예정된 공급 충격.",
       "categoryIds": [
         "cat_flow",
@@ -1120,7 +1120,7 @@
     },
     {
       "id": "key_index_inclusion",
-      "label": "지수 · ETF 편입 이벤트",
+      "label": "지수·ETF편입이벤트",
       "desc": "강제 패시브 매수가 발생한다.",
       "categoryIds": [
         "cat_flow",
@@ -1157,7 +1157,7 @@
     },
     {
       "id": "key_basis",
-      "label": "선물 베이시스 · 프로그램 매매",
+      "label": "선물베이시스·프로그램매매",
       "desc": "단기 급등락의 기계적 원인.",
       "categoryIds": [
         "cat_flow"
@@ -1175,7 +1175,7 @@
     },
     {
       "id": "key_margin_balance_market",
-      "label": "신용융자 잔고 (시장 전체)",
+      "label": "신용융자잔고(시장전체)",
       "desc": "시장 전체가 빚으로 얼마나 서 있는가. 개별 종목 잔고와 갈릴 때가 정보다 — 지수는 버티는데 잔고만 쌓이면 반대매매 연쇄의 재료가 축적된 것이다.",
       "categoryIds": [
         "cat_flow",
@@ -1194,7 +1194,7 @@
     },
     {
       "id": "key_us_margin_debt",
-      "label": "미국 신용융자 잔고 (Margin Debt)",
+      "label": "미국신용융자잔고(Margin Debt)",
       "desc": "FINRA 공시 증거금계좌 차변잔고. 미국 시장 전체가 빚으로 얼마나 서 있는가. 순신용융자잔고를 이 노드와 현금잔고로 쪼갠 이유는 둘이 갈릴 때가 정보이기 때문이다 — 합친 한 숫자로는 현금이 빠져서 악화된 것인지 빚이 늘어서 악화된 것인지 구별되지 않는다. 월간 공시라 한국 일별 잔고보다 느리다.",
       "categoryIds": [
         "cat_flow",
@@ -1213,7 +1213,7 @@
     },
     {
       "id": "key_us_credit_balance",
-      "label": "미국 증권계좌 현금잔고 (Free Credit Balance)",
+      "label": "미국증권계좌현금잔고(Free Credit Balance)",
       "desc": "순신용융자잔고의 현금 쪽 다리이자 총현금 대비 시총 비율의 분자. 한국 고객예탁금에 대응한다. 두 다리를 합친 순잔고(−$992B)가 역대 최저인 것은 이 현금이 마른 것과 신용융자가 쌓인 것의 합산 결과이며, 어느 쪽이 주도했는지는 이 노드와 신용융자 잔고를 나란히 봐야 나온다.",
       "categoryIds": [
         "cat_flow"
@@ -1231,7 +1231,7 @@
     },
     {
       "id": "key_cash_to_mktcap",
-      "label": "총현금 대비 시총 비율 (Cash / Market Cap)",
+      "label": "총현금대비시총비율(Cash/Market Cap)",
       "desc": "시장에 남은 매수 여력. 분자는 증권계좌 현금잔고이고 분모는 S&P500 시총이다. 현금잔고 자체와 갈릴 수 있다 — 현금이 늘어도 시총이 더 빨리 불면 이 비율은 떨어지고, 그 괴리가 곧 화력 고갈이다. 2000년 닷컴 고점과 같은 0.41% 수준.",
       "categoryIds": [
         "cat_flow",
@@ -1250,7 +1250,7 @@
     },
     {
       "id": "key_kr_deposit",
-      "label": "고객예탁금 (증시 대기자금)",
+      "label": "고객예탁금(증시대기자금)",
       "desc": "미국 순신용융자잔고의 현금 쪽 짝. 시장 전체 신용융자 잔고와 반드시 함께 읽는다 — 예탁금은 마르는데 신용만 쌓이면 현금 없는 레버리지이고, 그것이 미국 지표가 한 숫자로 보여주는 상태다. 한국은 두 값을 일별로 따로 공시하므로 굳이 합치지 않는다.",
       "categoryIds": [
         "cat_flow"
@@ -1268,7 +1268,7 @@
     },
     {
       "id": "key_kr_cash_to_mktcap",
-      "label": "고객예탁금 대비 시총 비율 (한국)",
+      "label": "고객예탁금대비시총비율(한국)",
       "desc": "고객예탁금 ÷ 코스피·코스닥 시총. 미국 지표와 개념은 같지만 절대 수준은 나란히 놓을 수 없다 — 분자에 잡히는 현금의 범위가 시장마다 다르다. 반드시 자기 역사 대비 위치로만 읽는다.",
       "categoryIds": [
         "cat_flow",
@@ -1287,7 +1287,7 @@
     },
     {
       "id": "key_jp_margin_balance",
-      "label": "일본 신용거래 잔고 · 신용배율 (信用倍率)",
+      "label": "일본신용거래잔고·신용배율(信用倍率)",
       "desc": "일본 개인 레버리지의 온도계. JPX 주간 공시라 한국·미국보다 갱신이 느리다. 한국 투자자에게 일본 증시 자체보다 중요한 것은 엔캐리 경로인데, 그 경로는 아직 이 지도에 노드가 없다 — 이 노드만으로는 그 리스크를 잡지 못한다.",
       "categoryIds": [
         "cat_flow",
@@ -1306,7 +1306,7 @@
     },
     {
       "id": "key_jp_cash_to_mktcap",
-      "label": "가계 현금·예금 대비 시총 비율 (일본)",
+      "label": "가계현금·예금대비시총비율(일본)",
       "desc": "미국 노드와 같은 개념이 아니다 — 미국은 증권계좌 현금, 일본은 가계 전체 현금이라 분자의 범위가 다르고 비율도 자릿수가 다르다. 미국의 0.41%와 나란히 놓으면 오독한다. 실제 관전 포인트는 수준이 아니라 신NISA 이후 이 현금이 증시로 넘어가는 속도다. BOJ 자금순환표가 분기 공시라 시차가 크다.",
       "categoryIds": [
         "cat_flow",
@@ -1325,7 +1325,7 @@
     },
     {
       "id": "key_industry_cycle",
-      "label": "산업 사이클 위치",
+      "label": "산업사이클위치",
       "desc": "개별 기업의 노력을 압도하는 상위 변수.",
       "categoryIds": [
         "cat_industry"
@@ -1343,7 +1343,7 @@
     },
     {
       "id": "key_semi_cycle",
-      "label": "반도체 사이클 (DRAM 가격)",
+      "label": "반도체사이클(DRAM가격)",
       "desc": "한국시장에서는 사실상 준매크로 변수.",
       "categoryIds": [
         "cat_industry",
@@ -1362,7 +1362,7 @@
     },
     {
       "id": "key_downstream_demand",
-      "label": "전방산업 수요",
+      "label": "전방산업수요",
       "desc": "매출의 실제 원인.",
       "categoryIds": [
         "cat_industry"
@@ -1380,7 +1380,7 @@
     },
     {
       "id": "key_regulation",
-      "label": "규제 · 정책 방향",
+      "label": "규제·정책방향",
       "desc": "보조금·관세 한 줄에 산업 손익이 바뀐다.",
       "categoryIds": [
         "cat_industry",
@@ -1399,7 +1399,7 @@
     },
     {
       "id": "key_market_share",
-      "label": "시장점유율 변화",
+      "label": "시장점유율변화",
       "desc": "매출 성장성의 질을 가르는 분해 항목.",
       "categoryIds": [
         "cat_industry",
@@ -1418,7 +1418,7 @@
     },
     {
       "id": "key_moat",
-      "label": "경제적 해자 (진입장벽)",
+      "label": "경제적해자(진입장벽)",
       "desc": "마진 지속가능성의 근거.",
       "categoryIds": [
         "cat_industry"
@@ -1436,7 +1436,7 @@
     },
     {
       "id": "key_tech_change",
-      "label": "기술 변화 · 파괴적 혁신",
+      "label": "기술변화·파괴적혁신",
       "desc": "밸류에이션 프리미엄과 소멸 리스크가 함께 나오는 원천.",
       "categoryIds": [
         "cat_industry"
@@ -1454,7 +1454,7 @@
     },
     {
       "id": "key_competition",
-      "label": "경쟁강도 · 신규 진입",
+      "label": "경쟁강도·신규진입",
       "desc": "마진 훼손의 선행 신호.",
       "categoryIds": [
         "cat_industry"
@@ -1472,7 +1472,7 @@
     },
     {
       "id": "key_tam",
-      "label": "TAM 및 침투율",
+      "label": "TAM및침투율",
       "desc": "성장주 밸류에이션의 실제 근거. 신사업의 시장 침투 가속 단계를 본다.",
       "categoryIds": [
         "cat_industry",
@@ -1491,7 +1491,7 @@
     },
     {
       "id": "key_input_cost",
-      "label": "원재료 투입가",
+      "label": "원재료투입가",
       "desc": "원가의 직접 입력값.",
       "categoryIds": [
         "cat_industry"
@@ -1509,7 +1509,7 @@
     },
     {
       "id": "key_dilution",
-      "label": "유상증자 · CB · BW (희석)",
+      "label": "유상증자·CB·BW(희석)",
       "desc": "주당 가치를 직접 훼손한다. 한국 소형주 최대 리스크.",
       "categoryIds": [
         "cat_event"
@@ -1527,7 +1527,7 @@
     },
     {
       "id": "key_spinoff",
-      "label": "물적분할 · 지배구조 개편",
+      "label": "물적분할·지배구조개편",
       "desc": "한국 시장 고유의 지주사 디스카운트를 유발한다.",
       "categoryIds": [
         "cat_event"
@@ -1545,7 +1545,7 @@
     },
     {
       "id": "key_buyback",
-      "label": "자사주 매입 · 소각",
+      "label": "자사주매입·소각",
       "desc": "실질 주주환원 여부 판별. 매입과 소각은 다르다.",
       "categoryIds": [
         "cat_event"
@@ -1563,7 +1563,7 @@
     },
     {
       "id": "key_insider",
-      "label": "대주주 지분 변동 · 오너 리스크",
+      "label": "대주주지분변동·오너리스크",
       "desc": "내부자의 매도는 강한 신호다.",
       "categoryIds": [
         "cat_event"
@@ -1581,7 +1581,7 @@
     },
     {
       "id": "key_payout",
-      "label": "배당성향 변화",
+      "label": "배당성향변화",
       "desc": "재무 여력에 대한 경영진의 신호. 배당수익률과는 별개다.",
       "categoryIds": [
         "cat_event"
@@ -1599,7 +1599,7 @@
     },
     {
       "id": "key_earnings_date",
-      "label": "실적 발표 일정",
+      "label": "실적발표일정",
       "desc": "예정된 변동성 이벤트.",
       "categoryIds": [
         "cat_event"
@@ -1617,7 +1617,7 @@
     },
     {
       "id": "key_audit_risk",
-      "label": "감사의견 · 관리종목 리스크",
+      "label": "감사의견·관리종목리스크",
       "desc": "상장폐지는 영구 손실이다.",
       "categoryIds": [
         "cat_event"
@@ -1635,7 +1635,7 @@
     },
     {
       "id": "key_litigation",
-      "label": "소송 · 제재 · 회계 이슈",
+      "label": "소송·제재·회계이슈",
       "desc": "저빈도 고충격.",
       "categoryIds": [
         "cat_event"
@@ -1653,7 +1653,7 @@
     },
     {
       "id": "key_ma",
-      "label": "M&A · 지분 매각",
+      "label": "M&A·지분매각",
       "desc": "리레이팅 트리거.",
       "categoryIds": [
         "cat_event"
@@ -1671,7 +1671,7 @@
     },
     {
       "id": "key_vix",
-      "label": "VIX · V-KOSPI",
+      "label": "VIX·V-KOSPI",
       "desc": "시장 전체 위험선호의 온도계.",
       "categoryIds": [
         "cat_sentiment"
@@ -1689,7 +1689,7 @@
     },
     {
       "id": "key_consensus",
-      "label": "애널리스트 컨센서스 · 커버리지 변화",
+      "label": "애널리스트컨센서스·커버리지변화",
       "desc": "리비전의 원인이자 재평가 촉매.",
       "categoryIds": [
         "cat_sentiment"
@@ -1707,7 +1707,7 @@
     },
     {
       "id": "key_narrative",
-      "label": "테마 · 내러티브 강도",
+      "label": "테마·내러티브강도",
       "desc": "펀더멘털을 앞서가는 단기 동력. 가장 취약하지만 단기에 가장 강하다.",
       "categoryIds": [
         "cat_sentiment"
@@ -1725,7 +1725,7 @@
     },
     {
       "id": "key_target_price",
-      "label": "목표주가 상하향",
+      "label": "목표주가상하향",
       "desc": "기관 자금이 움직일 명분.",
       "categoryIds": [
         "cat_sentiment"
@@ -1743,7 +1743,7 @@
     },
     {
       "id": "key_put_call",
-      "label": "Put/Call 비율 · 투자심리지표",
+      "label": "Put/Call비율·투자심리지표",
       "desc": "역발상 진입의 근거.",
       "categoryIds": [
         "cat_sentiment"
@@ -1761,7 +1761,7 @@
     },
     {
       "id": "key_media",
-      "label": "뉴스 · 미디어 노출 강도",
+      "label": "뉴스·미디어노출강도",
       "desc": "과열 국면 판별.",
       "categoryIds": [
         "cat_sentiment"
@@ -1779,7 +1779,7 @@
     },
     {
       "id": "key_retail_attention",
-      "label": "개인 관심도 (검색량 · 커뮤니티)",
+      "label": "개인관심도(검색량·커뮤니티)",
       "desc": "후행 지표이자 고점 신호.",
       "categoryIds": [
         "cat_sentiment"

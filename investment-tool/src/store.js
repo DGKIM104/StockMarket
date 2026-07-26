@@ -67,7 +67,7 @@ export function newNode(graph) {
   const firstCat = graph.categories[0]?.id;
   return {
     id: makeId("key"),
-    label: "새 파라미터",
+    label: "새파라미터", // 노드명에는 띄어쓰기를 넣지 않는다
     desc: "",
     categoryIds: firstCat ? [firstCat] : [],
     ...nodeDefaults(),
