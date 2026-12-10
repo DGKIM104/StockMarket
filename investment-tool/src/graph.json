@@ -140,7 +140,7 @@
       "categoryIds": [
         "cat_macro"
       ],
-      "importance": 1,
+      "importance": 0.9,
       "pricedIn": 0.85,
       "level": "market",
       "scope": "always",
@@ -1812,6 +1812,90 @@
         "x": 470,
         "y": 1200
       }
+    },
+    {
+      "id": "key_f0urit",
+      "label": "새파라미터",
+      "desc": "",
+      "categoryIds": [
+        "cat_macro"
+      ],
+      "importance": 0.5,
+      "pricedIn": 0.5,
+      "level": "stock",
+      "scope": "always",
+      "observability": "direct",
+      "status": "todo"
+    },
+    {
+      "id": "key_hx70tm",
+      "label": "새파라미터",
+      "desc": "",
+      "categoryIds": [
+        "cat_macro"
+      ],
+      "importance": 0.5,
+      "pricedIn": 0.5,
+      "level": "stock",
+      "scope": "always",
+      "observability": "direct",
+      "status": "todo"
+    },
+    {
+      "id": "key_t9zmuk",
+      "label": "새파라미터",
+      "desc": "",
+      "categoryIds": [
+        "cat_macro"
+      ],
+      "importance": 0.5,
+      "pricedIn": 0.5,
+      "level": "stock",
+      "scope": "always",
+      "observability": "direct",
+      "status": "todo"
+    },
+    {
+      "id": "key_ebabij",
+      "label": "새파라미터",
+      "desc": "",
+      "categoryIds": [
+        "cat_macro"
+      ],
+      "importance": 0.5,
+      "pricedIn": 0.5,
+      "level": "stock",
+      "scope": "always",
+      "observability": "direct",
+      "status": "todo"
+    },
+    {
+      "id": "key_qgrs62",
+      "label": "새파라미터",
+      "desc": "",
+      "categoryIds": [
+        "cat_macro"
+      ],
+      "importance": 0.5,
+      "pricedIn": 0.5,
+      "level": "stock",
+      "scope": "always",
+      "observability": "direct",
+      "status": "todo"
+    },
+    {
+      "id": "key_q6pkhm",
+      "label": "새파라미터",
+      "desc": "",
+      "categoryIds": [
+        "cat_macro"
+      ],
+      "importance": 0.5,
+      "pricedIn": 0.5,
+      "level": "stock",
+      "scope": "always",
+      "observability": "direct",
+      "status": "todo"
     }
   ],
   "relations": [
@@ -1859,7 +1943,7 @@
     },
     {
       "id": "rel_04",
-      "source": "key_fed_rate",
+      "source": "key_cpi",
       "target": "key_dxy",
       "sourceHandle": "b-src",
       "targetHandle": "t-tgt",
