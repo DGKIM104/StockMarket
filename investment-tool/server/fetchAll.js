@@ -8,6 +8,7 @@ import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { savePoints, saveError, getLastDate, getOrigin, resetSeries } from "./db.js";
 import { ADAPTERS, MissingKey } from "./fetch/sources.js";
+import { loadStocks, toIndicator } from "./stocks.js";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 export const START_DATE = "1996-01-01"; // 30년
@@ -21,8 +22,10 @@ export function loadEnv() {
 }
 const pick = (o, keys) => Object.fromEntries(keys.filter((k) => o[k]).map((k) => [k, o[k]]));
 
+/** 지표 + 등록 종목(지표와 같은 모양으로) */
 export function loadIndicators() {
-  return JSON.parse(readFileSync(join(ROOT, "src", "indicators.json"), "utf8")).indicators;
+  const indicators = JSON.parse(readFileSync(join(ROOT, "src", "indicators.json"), "utf8")).indicators;
+  return [...indicators, ...loadStocks().map(toIndicator)];
 }
 
 // 전년비(yoy) 지표는 첫해를 계산하려면 1년 앞 값이 필요하다.

@@ -1,7 +1,8 @@
-// 지표차트 — 나라별 지표 목록에서 골라 1996년~현재 추세를 본다. 나라와 상관없이 여러 개를 함께 그릴 수 있다.
+// 지표차트 — 나라별 지표·등록 종목 목록에서 골라 1996년~현재 추세를 본다. 나라·지표·종목 상관없이 함께 그릴 수 있다.
 //
 // 데이터: 개발서버의 /__series (vite-plugin-series.js) → SQLite(data/market.db).
-// 목록:   src/indicators.json (나라·출처·단위·관계도 노드 연결).
+// 목록:   [지표] 탭 = src/indicators.json (나라·출처·단위·관계도 노드 연결)
+//         [종목] 탭 = src/stocks.json (화면에서 등록·삭제, 서버가 저장). 종목도 지표와 같은 모양으로 다룬다.
 //
 // 표시모드 — 이중축(왼쪽·오른쪽에 서로 다른 눈금)은 쓰지 않는다. 두 눈금이 겹치면
 // 교차점·기울기가 축 범위를 어떻게 잡느냐에 따라 마음대로 바뀌어 잘못 읽히기 때문이다.
@@ -69,17 +70,21 @@ function timeToIso(t) {
 }
 const SOURCE_LABEL = { fred: "FRED", ecos: "한국은행", boj: "일본은행", mof: "일본재무성", yahoo: "Yahoo", manual: "수동" };
 
-const byId = new Map(catalog.indicators.map((i) => [i.id, i]));
 const STORE_KEY = "chart.view";
+const TABS = [
+  { id: "ind", label: "지표" },
+  { id: "stock", label: "종목" },
+];
+// 종목 탭의 나라 묶음 — 지표의 세 나라에 해당하지 않는 기호(예: 유럽 상장)는 '기타'
+const STOCK_GROUPS = [...catalog.countries, { id: "etc", label: "기타" }];
 
 function loadView() {
+  // 선택 목록은 여기서 거르지 않는다 — 종목 목록은 서버에서 늦게 오므로, 받은 뒤에 없는 것만 뺀다.
   try {
     const v = JSON.parse(localStorage.getItem(STORE_KEY));
-    if (v && Array.isArray(v.selected)) {
-      return { ...v, selected: v.selected.filter((s) => byId.has(s.id)) };
-    }
+    if (v && Array.isArray(v.selected)) return v;
   } catch { /* 없거나 깨졌으면 기본값 */ }
-  return { selected: [], mode: "panes", range: "10y", freq: "D", norm: "none" };
+  return { selected: [], mode: "panes", range: "10y", freq: "D", norm: "none", tab: "ind" };
 }
 
 // ── 데이터 가공 ──
@@ -138,6 +143,15 @@ export default function ChartPage({ active = true, onOpenNode }) {
   const [range, setRange] = useState(initial.range);
   const [freq, setFreq] = useState(initial.freq);
   const [norm, setNorm] = useState(initial.norm ?? "none");
+  const [tab, setTab] = useState(initial.tab ?? "ind");
+  const [stocks, setStocks] = useState(null); // 등록 종목(지표 모양). null = 아직 못 받음
+  const [stockForm, setStockForm] = useState({ code: "", name: "" });
+  const [stockMsg, setStockMsg] = useState(null); // { error?: bool, text }
+  const [adding, setAdding] = useState(false);
+  const byId = useMemo(
+    () => new Map([...catalog.indicators, ...(stocks ?? [])].map((i) => [i.id, i])),
+    [stocks],
+  );
   const [query, setQuery] = useState("");
   const [folded, setFolded] = useState(() => new Set()); // 접은 나라
   const [status, setStatus] = useState({ keys: {}, series: [] });
@@ -153,8 +167,8 @@ export default function ChartPage({ active = true, onOpenNode }) {
   const chartRef = useRef(null);
 
   useEffect(() => {
-    try { localStorage.setItem(STORE_KEY, JSON.stringify({ selected, mode, range, freq, norm })); } catch { /* 무시 */ }
-  }, [selected, mode, range, freq, norm]);
+    try { localStorage.setItem(STORE_KEY, JSON.stringify({ selected, mode, range, freq, norm, tab })); } catch { /* 무시 */ }
+  }, [selected, mode, range, freq, norm, tab]);
 
   const statusById = useMemo(
     () => new Map(status.series.map((s) => [s.id, s])),
@@ -168,6 +182,20 @@ export default function ChartPage({ active = true, onOpenNode }) {
     } catch { /* 개발서버가 아니면(빌드 미리보기) 조용히 빈 상태 */ }
   }, []);
   useEffect(() => { if (active) loadStatus(); }, [active, loadStatus]);
+
+  const loadStocks = useCallback(async () => {
+    try {
+      const r = await fetch("/__series/stocks");
+      if (r.ok) setStocks(await r.json());
+    } catch { setStocks([]); }
+  }, []);
+  useEffect(() => { if (active) loadStocks(); }, [active, loadStocks]);
+
+  // 종목 목록을 받은 뒤, 지워졌거나 이름이 바뀐(파일에서 직접 고친) 항목을 선택에서 뺀다.
+  useEffect(() => {
+    if (stocks === null) return;
+    setSelected((cur) => (cur.every((s) => byId.has(s.id)) ? cur : cur.filter((s) => byId.has(s.id))));
+  }, [stocks, byId]);
 
   // 선택된 지표 중 아직 안 받은 것만 서버에서 가져온다.
   useEffect(() => {
@@ -233,7 +261,7 @@ export default function ChartPage({ active = true, onOpenNode }) {
     });
     chartRef.current = chart;
 
-    const ready = selected.filter((s) => cache.current.has(s.id));
+    const ready = selected.filter((s) => cache.current.has(s.id) && byId.has(s.id));
     // 기준=100은 금리·비율(%)에는 맞지 않는다(0% 근처 값을 100으로 놓으면 수만 배로 튄다).
     // 그래서 기준=100 모드에선 %지표를 아래 패널에 원값 그대로 따로 그린다.
     const hasLevel = ready.some((s) => !isRate(byId.get(s.id)));
@@ -343,7 +371,7 @@ export default function ChartPage({ active = true, onOpenNode }) {
     return () => { clearTimeout(timer); cancelAnimationFrame(frame); resizeObs?.disconnect(); };
     // range는 아래 별도 효과에서 처리한다(바꿀 때마다 다시 그리지 않게).
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selected, mode, freq, norm, dataVersion]);
+  }, [selected, mode, freq, norm, dataVersion, byId]);
 
   useEffect(() => () => { chartRef.current?.remove(); chartRef.current = null; }, []);
 
@@ -353,7 +381,7 @@ export default function ChartPage({ active = true, onOpenNode }) {
 
   // ── 데이터 갱신 (출처 → DB). 진행상황은 줄 단위 JSON으로 흘러온다. ──
   const runFetch = async () => {
-    const total = catalog.indicators.length;
+    const total = catalog.indicators.length + (stocks?.length ?? 0);
     setFetching({ done: 0, total, label: "" });
     setFetchLog([]);
     try {
@@ -389,14 +417,60 @@ export default function ChartPage({ active = true, onOpenNode }) {
     }
   };
 
+  // ── 종목 등록·삭제 ──
+  const addStock = async (e) => {
+    e.preventDefault();
+    if (!stockForm.code.trim() || adding) return;
+    setAdding(true);
+    setStockMsg({ text: "찾는중…" });
+    try {
+      const r = await fetch("/__series/stocks", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(stockForm),
+      });
+      const j = await r.json();
+      if (!r.ok) throw new Error(j.error);
+      setStocks((cur) => [...(cur ?? []), j.stock]);
+      setStockForm({ code: "", name: "" });
+      setStockMsg({ text: `${j.stock.label}(${j.stock.code}) 등록됨` });
+      await loadStatus();
+      // 등록한 종목은 바로 차트에 올린다(자리가 남아 있으면)
+      setSelected((cur) => {
+        if (cur.length >= MAX_SELECTED || cur.some((x) => x.id === j.stock.id)) return cur;
+        const used = new Set(cur.map((x) => x.color));
+        return [...cur, { id: j.stock.id, color: PALETTE.find((c) => !used.has(c)) }];
+      });
+    } catch (err) {
+      setStockMsg({ error: true, text: String(err.message ?? err) });
+    } finally {
+      setAdding(false);
+    }
+  };
+
+  const removeStock = async (stock) => {
+    await fetch(`/__series/stocks?id=${encodeURIComponent(stock.id)}`, { method: "DELETE" });
+    setStocks((cur) => (cur ?? []).filter((x) => x.id !== stock.id));
+    setSelected((cur) => cur.filter((x) => x.id !== stock.id));
+    cache.current.delete(stock.id);
+    setStockMsg({ text: `${stock.label} 삭제됨` });
+    loadStatus();
+  };
+
   // ── 목록 ──
   const q = query.trim().toLowerCase();
-  const groups = catalog.countries.map((c) => ({
-    ...c,
-    items: catalog.indicators.filter(
-      (i) => i.country === c.id && (!q || i.label.toLowerCase().includes(q) || i.code.toLowerCase().includes(q)),
-    ),
-  }));
+  const matches = (i) => !q || i.label.toLowerCase().includes(q) || i.code.toLowerCase().includes(q);
+  const groups = tab === "ind"
+    ? catalog.countries.map((c) => ({
+      ...c,
+      items: catalog.indicators.filter((i) => i.country === c.id && matches(i)),
+    }))
+    : STOCK_GROUPS.map((c) => ({
+      ...c,
+      items: (stocks ?? []).filter(
+        (i) => (c.id === "etc" ? !catalog.countries.some((k) => k.id === i.country) : i.country === c.id) && matches(i),
+      ),
+    })).filter((g) => g.items.length || g.id !== "etc");
 
   const availability = (ind) => {
     const s = statusById.get(ind.id);
@@ -417,9 +491,45 @@ export default function ChartPage({ active = true, onOpenNode }) {
   return (
     <div className="cp">
       <aside className="cp-list">
+        <div className="cp-seg cp-tabs" role="tablist" aria-label="목록">
+          {TABS.map((t) => (
+            <button
+              key={t.id}
+              role="tab"
+              aria-selected={tab === t.id}
+              className={`btn ${tab === t.id ? "btn--active" : ""}`}
+              onClick={() => setTab(t.id)}
+            >
+              {t.label}
+              <span className="cp-tabs__count">
+                {selected.filter((s) => (byId.get(s.id)?.kind === "stock") === (t.id === "stock")).length || ""}
+              </span>
+            </button>
+          ))}
+        </div>
+        {tab === "stock" && (
+          <form className="cp-addstock" onSubmit={addStock}>
+            <input
+              className="field__input"
+              placeholder="코드 (005930, 7203, AAPL)"
+              value={stockForm.code}
+              onChange={(e) => setStockForm((f) => ({ ...f, code: e.target.value }))}
+            />
+            <input
+              className="field__input"
+              placeholder="이름 (비우면 자동)"
+              value={stockForm.name}
+              onChange={(e) => setStockForm((f) => ({ ...f, name: e.target.value }))}
+            />
+            <button className="btn btn--primary" type="submit" disabled={adding || !stockForm.code.trim()}>
+              +종목추가
+            </button>
+            {stockMsg && <div className={stockMsg.error ? "cp-error" : "cp-faint"}>{stockMsg.text}</div>}
+          </form>
+        )}
         <input
           className="field__input"
-          placeholder="지표검색"
+          placeholder={tab === "ind" ? "지표검색" : "종목검색"}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
         />
@@ -438,6 +548,9 @@ export default function ChartPage({ active = true, onOpenNode }) {
                 {g.label}
                 <span className="cp-faint">{g.items.length}</span>
               </button>
+              {!folded.has(g.id) && tab === "stock" && g.items.length === 0 && (
+                <div className="cp-faint cp-group__empty">등록한 종목 없음</div>
+              )}
               {!folded.has(g.id) && g.items.map((ind) => {
                 const sel = selected.find((s) => s.id === ind.id);
                 const av = availability(ind);
@@ -448,6 +561,7 @@ export default function ChartPage({ active = true, onOpenNode }) {
                     className={`cp-item ${sel ? "is-on" : ""} ${av.ok ? "" : "is-off"}`}
                     title={[
                       `${SOURCE_LABEL[ind.source]} ${ind.code}`.trim(),
+                      ind.kind === "stock" && "종가(분할 반영)",
                       `단위 ${ind.unit}`,
                       ind.note,
                       statusById.get(ind.id)?.error,
@@ -463,6 +577,15 @@ export default function ChartPage({ active = true, onOpenNode }) {
                     <span className="cp-swatch" style={{ background: sel?.color ?? "transparent" }} />
                     <span className="cp-item__label">{ind.label}</span>
                     <span className="cp-faint cp-item__tag">{av.tag}</span>
+                    {ind.kind === "stock" && (
+                      <button
+                        className="btn btn--mini cp-item__del"
+                        title="종목삭제"
+                        onClick={(e) => { e.preventDefault(); removeStock(ind); }}
+                      >
+                        ×
+                      </button>
+                    )}
                   </label>
                 );
               })}
@@ -526,6 +649,7 @@ export default function ChartPage({ active = true, onOpenNode }) {
           <div className="cp-legend">
             {selected.map((s) => {
               const ind = byId.get(s.id);
+              if (!ind) return null;
               return (
                 <span key={s.id} className="cp-chip">
                   <span className="cp-chip__line" style={{ background: s.color }} />
@@ -544,6 +668,7 @@ export default function ChartPage({ active = true, onOpenNode }) {
           <div ref={chartBox} className="cp-chart__canvas" />
           {mode === "same" && norm !== "none" && tags?.items.map((t) => {
             const ind = byId.get(t.id);
+            if (!ind) return null;
             return (
               <div key={t.id} className="cp-tag" style={{ top: t.y, right: 0 }}>
                 <span className="cp-tag__name" style={{ background: t.color }}>{ind.label}</span>
@@ -566,7 +691,7 @@ export default function ChartPage({ active = true, onOpenNode }) {
               {selected.map((sel) => {
                 const ind = byId.get(sel.id);
                 const v = hover.values[sel.id];
-                if (v === undefined) return null;
+                if (v === undefined || !ind) return null;
                 return (
                   <div key={sel.id} className="cp-tip__row">
                     <span className="cp-chip__line" style={{ background: sel.color }} />
@@ -579,7 +704,7 @@ export default function ChartPage({ active = true, onOpenNode }) {
             </div>
           )}
           {selected.length === 0 && (
-            <div className="cp-empty">왼쪽 목록에서 지표를 고르면 추세가 그려진다. 나라와 상관없이 여러 개를 함께 볼 수 있다.</div>
+            <div className="cp-empty">왼쪽 목록에서 지표나 종목을 고르면 추세가 그려진다. 나라·지표·종목 상관없이 여러 개를 함께 볼 수 있다.</div>
           )}
         </div>
         <div className="cp-foot cp-faint">

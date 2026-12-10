@@ -104,3 +104,10 @@ export function getPoints(seriesId) {
     .all(seriesId)
     .map((r) => [r.date, r.value]);
 }
+
+/** 종목 삭제 등으로 지표 하나를 DB에서 완전히 지운다. */
+export function deleteSeries(seriesId) {
+  const d = openDb();
+  d.prepare("DELETE FROM points WHERE series_id = ?").run(seriesId);
+  d.prepare("DELETE FROM series WHERE id = ?").run(seriesId);
+}

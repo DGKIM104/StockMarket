@@ -1,0 +1,32 @@
+{
+  "stocks": [
+    {
+      "id": "stk_spcx",
+      "symbol": "SPCX",
+      "label": "Space Exploration Technologies",
+      "country": "us",
+      "currency": "USD"
+    },
+    {
+      "id": "stk_ant",
+      "symbol": "ANT",
+      "label": "Anthropic, PBC",
+      "country": "us",
+      "currency": "USD"
+    },
+    {
+      "id": "stk_005930_ks",
+      "symbol": "005930.KS",
+      "label": "Samsung Electronics",
+      "country": "kr",
+      "currency": "KRW"
+    },
+    {
+      "id": "stk_tsla",
+      "symbol": "TSLA",
+      "label": "Tesla",
+      "country": "us",
+      "currency": "USD"
+    }
+  ]
+}

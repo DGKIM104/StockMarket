@@ -86,3 +86,16 @@
 }
 .cp-tag__name { padding: 0 5px; border-radius: 2px 0 0 2px; }
 .cp-tag__value { padding: 0 5px; font-family: var(--mono); border-radius: 0 2px 2px 0; }
+
+/* ── 목록 탭(지표·종목) ── */
+.cp-tabs { display: flex; }
+.cp-tabs .btn { flex: 1; display: inline-flex; justify-content: center; gap: 4px; }
+.cp-tabs__count { font-family: var(--mono); opacity: 0.7; }
+
+/* 종목 등록 폼 */
+.cp-addstock { display: flex; flex-direction: column; gap: 6px; }
+.cp-group__empty { padding: 2px 8px 4px; }
+
+/* 종목 행의 삭제 버튼 — 행에 마우스를 올렸을 때만 보인다 */
+.cp-item__del { visibility: hidden; padding: 0 5px; }
+.cp-item:hover .cp-item__del { visibility: visible; }
