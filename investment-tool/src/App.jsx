@@ -164,7 +164,10 @@ function AttrField({ attr, value, onChange }) {
   return null; // kind: "log"은 전용 UI가 따로 있다
 }
 
-export default function App() {
+// active: 셸에서 이 화면이 보이는 중인지. 숨겨진 동안엔 전역 단축키(Ctrl+Z, Delete)를 꺼서
+//         다른 화면에서 누른 키가 안 보이는 관계도를 고치지 않게 한다.
+// focusRequest: { id, n } — 지표차트에서 "관계도에서보기"로 넘어올 때 이 노드를 선택하고 화면 중앙에 맞춘다.
+export default function App({ active = true, focusRequest = null }) {
   const [graph, setGraph] = useState(() => loadGraph());
   const [selectedId, setSelectedId] = useState(null);       // 선택된 노드(단일 클릭)
   const [selectedEdgeId, setSelectedEdgeId] = useState(null); // 선택된 관계선
@@ -380,6 +383,7 @@ export default function App() {
   // Ctrl+Z / Ctrl+Shift+Z(또는 Ctrl+Y)로 실행취소/다시실행.
   // 입력창(텍스트 편집) 안에서는 브라우저 기본 되돌리기를 방해하지 않도록 건너뛴다.
   useEffect(() => {
+    if (!active) return undefined;
     const onKeyDown = (e) => {
       if (!(e.ctrlKey || e.metaKey) || e.key.toLowerCase() !== "z") return;
       const tag = e.target?.tagName;
@@ -389,7 +393,19 @@ export default function App() {
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [undo, redo]);
+  }, [undo, redo, active]);
+
+  // 지표차트에서 넘어온 노드 이동 요청. 숨겨졌다 막 보이는 순간엔 React Flow가 아직 크기를 0으로
+  // 알고 있으므로, 크기를 다시 잰 뒤(다음 프레임 이후)에 맞춘다.
+  const flow = useRef(null);
+  useEffect(() => {
+    if (!focusRequest) return undefined;
+    setSelectedId(focusRequest.id); setSelectedEdgeId(null); setMultiSelectedIds([]);
+    const t = setTimeout(() => {
+      flow.current?.fitView({ nodes: [{ id: focusRequest.id }], maxZoom: 1.2, duration: 400 });
+    }, 80);
+    return () => clearTimeout(t);
+  }, [focusRequest]);
   const patchNode = (id, patch) =>
     editGraph((g) => ({ ...g, nodes: g.nodes.map((n) => n.id === id ? { ...n, ...patch } : n) }));
   const patchRelation = (id, patch) =>
@@ -570,7 +586,8 @@ export default function App() {
           onReconnect={onReconnect}
           onSelectionChange={onSelectionChange}
           edgesReconnectable
-          deleteKeyCode={["Delete", "Backspace"]}
+          deleteKeyCode={active ? ["Delete", "Backspace"] : null}
+          onInit={(inst) => { flow.current = inst; }}
           onPaneClick={() => { setSelectedId(null); setSelectedEdgeId(null); setMultiSelectedIds([]); }}
           panOnDrag={!selectMode}
           selectionOnDrag={selectMode}

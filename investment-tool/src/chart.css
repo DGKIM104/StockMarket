@@ -1,0 +1,88 @@
+/* 지표차트 화면. 글자 크기는 var(--fs) 하나만 — 위계는 굵기·색으로만. */
+.cp {
+  display: grid;
+  grid-template-columns: 250px 1fr;
+  height: 100%;
+}
+.cp-faint { color: var(--ink-faint); font-family: var(--mono); font-size: var(--fs); }
+
+/* ── 왼쪽 지표 목록 ── */
+.cp-list {
+  display: flex; flex-direction: column; gap: 8px; min-height: 0;
+  padding: 10px; background: var(--panel); border-right: 1px solid var(--line);
+}
+.cp-list__scroll { flex: 1; overflow-y: auto; min-height: 0; margin: 0 -4px; }
+.cp-group { margin-bottom: 6px; }
+.cp-group__head {
+  display: flex; align-items: center; gap: 6px; width: 100%;
+  font-family: var(--sans); font-size: var(--fs); font-weight: 700; color: var(--ink);
+  background: none; border: none; padding: 6px 4px; cursor: pointer; text-align: left;
+}
+.cp-group__head .cp-faint { font-weight: 400; }
+.cp-group__caret { width: 10px; color: var(--ink-faint); }
+
+.cp-item {
+  display: flex; align-items: center; gap: 6px;
+  padding: 4px 4px 4px 8px; border-radius: 4px; cursor: pointer;
+  font-size: var(--fs);
+}
+.cp-item:hover { background: var(--bg); }
+.cp-item.is-on { background: #eef1f6; font-weight: 600; }
+.cp-item.is-off { cursor: default; color: var(--ink-faint); }
+.cp-item.is-off:hover { background: none; }
+.cp-item input { margin: 0; accent-color: var(--ink); }
+.cp-item__label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cp-item__tag { white-space: nowrap; }
+.cp-swatch { width: 10px; height: 3px; border-radius: 2px; flex: none; }
+
+.cp-fetch {
+  display: flex; flex-direction: column; gap: 4px;
+  border-top: 1px solid var(--line); padding-top: 8px;
+}
+.cp-error { color: #d23f56; font-size: var(--fs); cursor: help; }
+
+/* ── 오른쪽 차트 ── */
+.cp-main { display: flex; flex-direction: column; min-width: 0; min-height: 0; padding: 10px 12px; gap: 8px; }
+.cp-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+/* 붙은 버튼 묶음(세그먼트) */
+.cp-seg { display: inline-flex; }
+.cp-seg .btn { border-radius: 0; margin-left: -1px; }
+.cp-seg .btn:first-child { border-radius: 4px 0 0 4px; margin-left: 0; }
+.cp-seg .btn:last-child { border-radius: 0 4px 4px 0; }
+
+.cp-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
+.cp-chip { display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs); }
+.cp-chip__line { width: 14px; height: 2px; border-radius: 1px; }
+.cp-chip__value { font-family: var(--mono); font-weight: 700; color: var(--ink); }
+.cp-chip .btn--mini { padding: 0 5px; }
+
+.cp-chart {
+  flex: 1; min-height: 0; position: relative;
+  background: #fff; border: 1px solid var(--line); border-radius: 4px; overflow: hidden;
+}
+.cp-chart__canvas { position: absolute; inset: 0; }
+.cp-empty {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  color: var(--ink-faint); font-size: var(--fs); pointer-events: none; padding: 20px; text-align: center;
+}
+.cp-foot { font-family: var(--sans); }
+
+/* 정규화 모드의 커서 툴팁 — 선은 0~100·표준점수지만 여기엔 지표별 원값을 보여 준다 */
+.cp-tip {
+  position: absolute; z-index: 3; pointer-events: none;
+  display: flex; flex-direction: column; gap: 3px;
+  background: rgba(255, 255, 255, 0.96); border: 1px solid var(--line); border-radius: 4px;
+  box-shadow: 0 4px 14px rgba(28, 37, 54, 0.12);
+  padding: 6px 9px; font-size: var(--fs); white-space: nowrap;
+}
+.cp-tip__row { display: flex; align-items: center; gap: 6px; }
+.cp-tip__label { flex: 1; color: var(--ink-soft); }
+
+/* 정규화 모드의 선 끝 꼬리표 — 기본 꼬리표 대신 원값을 보여 준다. 기본 꼬리표 모양을 흉내 낸다. */
+.cp-tag {
+  position: absolute; z-index: 2; pointer-events: none;
+  display: flex; gap: 1px; transform: translateY(-50%);
+  font-size: var(--fs); line-height: 1.5; color: #fff; white-space: nowrap;
+}
+.cp-tag__name { padding: 0 5px; border-radius: 2px 0 0 2px; }
+.cp-tag__value { padding: 0 5px; font-family: var(--mono); border-radius: 0 2px 2px 0; }

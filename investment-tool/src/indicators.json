@@ -1,0 +1,48 @@
+{
+  "countries": [
+    { "id": "us", "label": "미국" },
+    { "id": "jp", "label": "일본" },
+    { "id": "kr", "label": "한국" }
+  ],
+  "indicators": [
+    { "id": "us_policy_rate", "label": "미국기준금리", "country": "us", "source": "fred", "code": "FEDFUNDS", "freq": "M", "unit": "%", "nodeId": "key_fed_rate" },
+    { "id": "us_10y", "label": "미국10년물", "country": "us", "source": "fred", "code": "DGS10", "freq": "D", "unit": "%", "nodeId": "key_ust10y" },
+    { "id": "us_2y", "label": "미국2년물", "country": "us", "source": "fred", "code": "DGS2", "freq": "D", "unit": "%" },
+    { "id": "us_10y2y", "label": "미국장단기금리차", "country": "us", "source": "fred", "code": "T10Y2Y", "freq": "D", "unit": "%p", "nodeId": "key_yield_spread" },
+    { "id": "us_real10y", "label": "미국실질금리10년", "country": "us", "source": "fred", "code": "DFII10", "freq": "D", "unit": "%", "nodeId": "key_real_rate" },
+    { "id": "us_baa_spread", "label": "미국신용스프레드", "country": "us", "source": "fred", "code": "BAA10Y", "freq": "D", "unit": "%p", "nodeId": "key_credit_spread", "note": "Baa회사채−10년물. 하이일드(ICE BofA)는 FRED가 최근 3년만 제공해 대체" },
+    { "id": "us_cpi_yoy", "label": "미국CPI(전년비)", "country": "us", "source": "fred", "code": "CPIAUCSL", "freq": "M", "unit": "%", "transform": "yoy", "nodeId": "key_cpi" },
+    { "id": "us_core_pce_yoy", "label": "미국근원PCE(전년비)", "country": "us", "source": "fred", "code": "PCEPILFE", "freq": "M", "unit": "%", "transform": "yoy", "nodeId": "key_cpi" },
+    { "id": "us_unrate", "label": "미국실업률", "country": "us", "source": "fred", "code": "UNRATE", "freq": "M", "unit": "%", "nodeId": "key_employment" },
+    { "id": "us_payems", "label": "미국비농업고용", "country": "us", "source": "fred", "code": "PAYEMS", "freq": "M", "unit": "천명", "nodeId": "key_employment" },
+    { "id": "us_fed_assets", "label": "연준총자산", "country": "us", "source": "fred", "code": "WALCL", "freq": "W", "unit": "백만달러", "nodeId": "key_liquidity" },
+    { "id": "us_m2", "label": "미국M2", "country": "us", "source": "fred", "code": "M2SL", "freq": "M", "unit": "십억달러", "nodeId": "key_liquidity" },
+    { "id": "us_vix", "label": "VIX", "country": "us", "source": "fred", "code": "VIXCLS", "freq": "D", "unit": "pt", "nodeId": "key_vix" },
+    { "id": "us_wti", "label": "WTI유가", "country": "us", "source": "fred", "code": "DCOILWTICO", "freq": "D", "unit": "달러", "nodeId": "key_oil" },
+    { "id": "us_sp500", "label": "S&P500", "country": "us", "source": "yahoo", "code": "^GSPC", "freq": "D", "unit": "pt", "nodeId": "key_us_equity" },
+    { "id": "us_nasdaq", "label": "나스닥", "country": "us", "source": "yahoo", "code": "^IXIC", "freq": "D", "unit": "pt", "nodeId": "key_us_equity" },
+    { "id": "us_dxy", "label": "달러인덱스", "country": "us", "source": "yahoo", "code": "DX-Y.NYB", "freq": "D", "unit": "pt", "nodeId": "key_dxy" },
+    { "id": "us_pmi", "label": "ISM제조업PMI", "country": "us", "source": "manual", "code": "", "freq": "M", "unit": "pt", "nodeId": "key_pmi", "note": "FRED 미제공(ISM 유료). 필요 시 유료 소스 연결" },
+
+    { "id": "jp_policy_rate", "label": "일본콜금리", "country": "jp", "source": "boj", "code": "FM02/STRACLUCON", "freq": "M", "unit": "%" },
+    { "id": "jp_10y", "label": "일본10년물", "country": "jp", "source": "mof", "code": "10年", "freq": "D", "unit": "%" },
+    { "id": "jp_usdjpy", "label": "엔달러", "country": "jp", "source": "fred", "code": "DEXJPUS", "freq": "D", "unit": "엔" },
+    { "id": "jp_nikkei", "label": "닛케이225", "country": "jp", "source": "yahoo", "code": "^N225", "freq": "D", "unit": "pt" },
+    { "id": "jp_monetary_base", "label": "일본본원통화", "country": "jp", "source": "boj", "code": "MD01/MABS1AN11", "freq": "M", "unit": "억엔" },
+    { "id": "jp_cpi_yoy", "label": "일본CPI(전년비)", "country": "jp", "source": "ecos", "code": "902Y008/M/JP", "freq": "M", "unit": "%", "transform": "yoy", "note": "한국은행 국제통계(주요국 소비자물가). FRED의 OECD 일본CPI는 2021-06에 끊김" },
+    { "id": "jp_unrate", "label": "일본실업률", "country": "jp", "source": "fred", "code": "LRUN64TTJPM156S", "freq": "M", "unit": "%", "note": "OECD 집계. 갱신이 늦거나 끊기면 e-Stat으로 교체" },
+    { "id": "jp_margin", "label": "일본신용거래잔고", "country": "jp", "source": "manual", "code": "", "freq": "W", "unit": "억엔", "nodeId": "key_jp_margin_balance", "note": "JPX 주간 엑셀 공시. API 없음" },
+
+    { "id": "kr_policy_rate", "label": "한국기준금리", "country": "kr", "source": "ecos", "code": "722Y001/M/0101000", "freq": "M", "unit": "%", "nodeId": "key_kr_rate" },
+    { "id": "kr_3y", "label": "한국국고채3년", "country": "kr", "source": "ecos", "code": "721Y001/M/5020000", "freq": "M", "unit": "%" },
+    { "id": "kr_10y", "label": "한국국고채10년", "country": "kr", "source": "ecos", "code": "817Y002/D/010210000", "freq": "D", "unit": "%" },
+    { "id": "kr_usdkrw", "label": "원달러", "country": "kr", "source": "ecos", "code": "731Y001/D/0000001", "freq": "D", "unit": "원", "nodeId": "key_exchange" },
+    { "id": "kr_kospi", "label": "코스피", "country": "kr", "source": "ecos", "code": "802Y001/D/0001000", "freq": "D", "unit": "pt" },
+    { "id": "kr_foreign_net", "label": "외국인순매수(코스피)", "country": "kr", "source": "ecos", "code": "802Y001/D/0030000", "freq": "D", "unit": "억원", "nodeId": "key_foreign_net_market" },
+    { "id": "kr_cpi_yoy", "label": "한국CPI(전년비)", "country": "kr", "source": "ecos", "code": "901Y009/M/0", "freq": "M", "unit": "%", "transform": "yoy" },
+    { "id": "kr_unrate", "label": "한국실업률", "country": "kr", "source": "ecos", "code": "901Y027/M/I61BC/I28B", "freq": "M", "unit": "%", "note": "계절조정" },
+    { "id": "kr_m2", "label": "한국M2", "country": "kr", "source": "ecos", "code": "161Y006/M/BBHA00", "freq": "M", "unit": "십억원", "nodeId": "key_liquidity" },
+    { "id": "kr_deposit", "label": "고객예탁금", "country": "kr", "source": "manual", "code": "", "freq": "D", "unit": "억원", "nodeId": "key_kr_deposit", "note": "금융투자협회 FreeSIS. 공개 API 없음" },
+    { "id": "kr_credit", "label": "신용융자잔고", "country": "kr", "source": "manual", "code": "", "freq": "D", "unit": "억원", "nodeId": "key_margin_balance_market", "note": "금융투자협회 FreeSIS. 공개 API 없음" }
+  ]
+}

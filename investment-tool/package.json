@@ -5,12 +5,14 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "fetch": "node server/cli-fetch.js",
     "build": "vite build",
     "lint": "oxlint",
     "preview": "vite preview"
   },
   "dependencies": {
     "@xyflow/react": "^12.11.2",
+    "lightweight-charts": "^5.4.0",
     "react": "^19.2.7",
     "react-dom": "^19.2.7"
   },

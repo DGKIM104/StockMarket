@@ -1,0 +1,42 @@
+/* 화면 전환 셸 — 사이드바 + 본문. 글자 크기는 var(--fs) 하나만 쓴다. */
+.shell {
+  display: flex;
+  height: 100vh;
+}
+.sidebar {
+  flex: 0 0 140px;
+  display: flex; flex-direction: column; gap: 2px;
+  padding: 8px 6px;
+  background: var(--panel);
+  border-right: 1px solid var(--line);
+}
+/* 접힌 상태: 메뉴는 감추고 펼치기 버튼만 남은 가는 띠 */
+.shell--collapsed .sidebar { flex-basis: 36px; padding: 8px 4px; }
+
+.sidebar__toggle,
+.sidebar__item {
+  font-family: var(--sans); font-size: var(--fs);
+  border: none; background: transparent; color: var(--ink-soft);
+  border-radius: 4px; cursor: pointer; text-align: left;
+}
+.sidebar__toggle {
+  align-self: flex-end; width: 28px; height: 28px; text-align: center;
+  color: var(--ink-faint); margin-bottom: 6px;
+}
+.shell--collapsed .sidebar__toggle { align-self: center; }
+.sidebar__toggle:hover { background: var(--bg); color: var(--ink); }
+
+.sidebar__item {
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 10px;
+}
+.sidebar__item:hover { background: var(--bg); color: var(--ink); }
+.sidebar__item.is-active { background: var(--ink); color: #fff; font-weight: 600; }
+.sidebar__icon { width: 14px; text-align: center; }
+
+.shell__main {
+  flex: 1; min-width: 0; /* min-width 0: 안의 캔버스·차트가 사이드바를 밀어내지 않게 */
+  position: relative;
+}
+.shell__page { position: absolute; inset: 0; }
+.shell__page[hidden] { display: none; }

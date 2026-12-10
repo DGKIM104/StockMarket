@@ -22,3 +22,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# 지표 시계열 DB (npm run fetch로 다시 만들 수 있다)
+data

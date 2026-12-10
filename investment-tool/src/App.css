@@ -22,7 +22,7 @@ body { font-family: var(--sans); font-size: var(--fs); color: var(--ink); backgr
   position: relative; /* 떠 있는(자동 숨김) 인스펙터의 기준 상자 */
   display: grid;
   grid-template-columns: 1fr 320px;
-  height: 100vh;
+  height: 100%; /* 셸 본문(사이드바 오른쪽)을 꽉 채운다 */
 }
 /* 인스펙터가 고정이 아닐 때 — 오른쪽 열을 없애 캔버스가 화면을 다 쓰게 한다 */
 .layout--full { grid-template-columns: 1fr; }
